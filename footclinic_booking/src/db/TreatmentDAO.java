@@ -1,5 +1,7 @@
 package db;
 
-public interface TreatmentDAO {
+import model.Treatment;
 
+public interface TreatmentDAO {
+	Treatment findTreatmentByName(String name) throws DataAccessException;
 }

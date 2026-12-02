@@ -1,5 +1,7 @@
 package db;
 
-public interface EmployeeDAO {
+import model.Employee;
 
+public interface EmployeeDAO {
+	Employee findEmployeeById(int id) throws DataAccessException;
 }
