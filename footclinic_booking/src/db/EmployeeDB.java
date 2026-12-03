@@ -10,7 +10,7 @@ public class EmployeeDB implements EmployeeDAO {
 
 	@Override
 	public Employee findEmployeeById(int id) throws DataAccessException {
-		String sql = "SELECT p.id, p.person_id AS id, p.first_name AS name, p.phone AS phonenr, p.email, e.type " +
+		String sql = "SELECT p.person_id AS id, CONCAT(p.first_name, ' ', p.last_name) AS name, p.phone AS phonenr, p.email, e.type " +
 				"FROM Person p " +
 				"JOIN Employee e ON p.person_id = e.employee_id " +
 				"WHERE p.person_id = ?";
@@ -26,7 +26,7 @@ public class EmployeeDB implements EmployeeDAO {
 				if (rs.next()) {
 					//Instasiere Employee
 					employee = new Employee(
-							rs.getInt(id),
+							rs.getInt("id"),
 							rs.getString("name"),
 							rs.getString("phonenr"),
 							rs.getString("email"),
