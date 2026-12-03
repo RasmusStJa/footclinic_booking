@@ -14,9 +14,16 @@ import java.time.LocalTime;
 public class ReservationDB implements ReservationDAO {
 
 	@Override
-	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime) throws DataAccessException {
-		String sql = "SELECT COUNT(*) FROM Reservation " +
-					"WHERE employee_id = ? ADN date = ? AND start_time = ? AND status != 'Annuleret'";
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		String sql = "SELECT COUNT(*) FROM Reservation r " +
+					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
+					"WHERE employee_id = ? " + 
+					"AND date = ? " +
+					"AND status != 'Annulleret' " +
+					"AND CAST(? AS TIME) < CAST(DATEADD(minute, t.duration_min, r.start_time) AS TIME) " +
+					"AND CAST(? AS TIME) > r.start_time";
+		
+		LocalTime endTime = startTime.plusMinutes(durationMin);
 		
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -24,6 +31,7 @@ public class ReservationDB implements ReservationDAO {
 			stmt.setInt(1, employeeId);
 			stmt.setDate(2, Date.valueOf(date));
 			stmt.setTime(3, Time.valueOf(startTime));
+			stmt.setTime(4, Time.valueOf(endTime));
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
