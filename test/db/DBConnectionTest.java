@@ -17,7 +17,7 @@ public class DBConnectionTest {
 	}
 	
 	@Test
-	@DisplayName("Test 2: Singleton test - getInsatance() skal returnere præcis samme instans hver gang")
+	@DisplayName("Test 2: Singleton test - getInstance() skal returnere præcis samme instans hver gang")
 	public void testSingletonInstance() throws DataAccessException {
 		DBConnection instance1 = DBConnection.getInstance();
 		DBConnection instance2 = DBConnection.getInstance();

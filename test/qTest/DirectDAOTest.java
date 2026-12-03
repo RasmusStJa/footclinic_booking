@@ -11,11 +11,10 @@ public class DirectDAOTest {
 		System.out.println("=== TEST AF DATABASELAGET (UDEN CONTROLLER) ===");
 
 		try {
-			// 1\. Instansier DAO'en direkte uden om controlleren
+			// 1. Instansier DAO'en direkte
 			PatientDAO patientDAO = new PatientDB();
 
-			// 2\. Kald databasen direkte med et test-telefonnummer
-			String testPhone = "20112233"; // Erstat med et tlf.nr. i din SQL testdata
+			String testPhone = "20112233"; // Tlf.nr. fra SQL testdata
 			Patient p = patientDAO.findPatientByPhone(testPhone);
 
 			if (p != null) {
