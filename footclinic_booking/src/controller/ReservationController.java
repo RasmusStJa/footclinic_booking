@@ -45,11 +45,16 @@ public class ReservationController {
 	 */
 	public Employee selectEmployee(int employeeId) throws DataAccessException {
 		if(currentReservation == null) {
-			throw new IllegalStateException("Start venligst ved at finde en patient først");
+			throw new IllegalStateException("Please choose a patient first");
 		}
 		
 		Employee e = employeeController.findEmployeeById(employeeId);
-		if(e != null) {
+		if (e != null) {
+			//Forretningsregel: kun bahndlere kan tilknyttes en reservation
+			if (!"Behandler".equalsIgnoreCase(e.getType())) {
+				throw new IllegalArgumentException("Employee: " + e.getName() + " is of type: " + e.getType() + " and can't be selected as 'Behandler'");
+			}
+			
 			currentReservation.setEmployee(e);
 		}
 		return e;
@@ -60,7 +65,7 @@ public class ReservationController {
 	 */
 	public Treatment selectTreatment(String treatmentName) throws DataAccessException {
 		if(currentReservation == null) {
-			throw new IllegalStateException("Start venligst ved at finde en patient først");
+			throw new IllegalStateException("Please choose a patient first");
 		}
 		
 		Treatment t = treatmentController.findTreatmentByName(treatmentName);
@@ -75,10 +80,31 @@ public class ReservationController {
 	 */
 	public boolean selectDateAndTime(LocalDate date, LocalTime startTime) throws DataAccessException {
 		if(currentReservation == null || currentReservation.getEmployee() == null || currentReservation.getTreatment() == null) {
-			throw new IllegalStateException("Patient, behandler og behandling skal være valgt før tidsvalg");
+			throw new IllegalStateException("Patient, practitioner and treatment must be selected before choosing date and time");
+		}
+		
+		//Forretningsregel: dato kan ikke være i fortiden
+		if (date.isBefore(LocalDate.now())) {
+			throw new IllegalArgumentException("Date can't be in the past");
+		}
+		if (date.isEqual(LocalDate.now()) && startTime.isBefore(LocalTime.now())) {
+			throw new IllegalArgumentException("Selected time has already passed today");
+		}
+		
+		//Forretningsregel: skal ligge inden for klinikkens åbningstider (f.eks kl 08:00 - 17:00)
+		int durationMin = currentReservation.getTreatment().getDurationMin();
+		LocalTime endTime = startTime.plusMinutes(durationMin);
+		
+		LocalTime openingTime = LocalTime.of(8, 0);
+		LocalTime closingTime = LocalTime.of(17, 0);
+		
+		if (startTime.isBefore(openingTime) || endTime.isAfter(closingTime)) {
+			throw new IllegalArgumentException(
+					String.format("Treatment (kl. %s - %s) is outside of clinic's open hours (kl. 08:00 - 17:00)", startTime, endTime)
+				);
 		}
 		// Tjek i DB om behandleren er ledig på det valgt tidspunkt
-		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, currentReservation.getTreatment().getDurationMin());
+		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin);
 		if(available) {
 			currentReservation.setDate(date);
 			currentReservation.setStartTime(startTime);
@@ -97,7 +123,7 @@ public class ReservationController {
 				currentReservation.getTreatment() == null ||
 				currentReservation.getDate() == null ||
 				currentReservation.getStartTime() == null) {
-			throw new IllegalStateException("Reservation er ikke udfyldt korrekt og kan derfor ikke gemmes i systemet");
+			throw new IllegalStateException("Reservation isn't filled correctly and can't be saved in the system");
 		}
 		
 		// Opdater status og gem i databasen via DAO

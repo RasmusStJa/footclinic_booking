@@ -9,8 +9,12 @@ import org.junit.jupiter.api.DisplayName;
 import model.Patient;
 import model.Employee;
 import model.Treatment;
+
+import db.TestUtilitiesDB;
 import db.DataAccessException;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -25,8 +29,11 @@ public class ReservationControllerTest {
 	private ReservationController resCtrl;
 	
 	@BeforeEach
-	public void setUp() throws DataAccessException {
+	public void setUp() throws DataAccessException, SQLException, IOException {
 		resCtrl = new ReservationController();
+		TestUtilitiesDB.cleanDB();
+		TestUtilitiesDB.createTablesDB();
+		TestUtilitiesDB.insertDataDB();
 	}
 	
 	@Test
@@ -36,23 +43,23 @@ public class ReservationControllerTest {
 		String testPhone = "20112233";
 		Patient patient = resCtrl.findPatient(testPhone);
 		
-		assertNotNull(patient, "Patienten burde findes i databasen");
-		assertNotNull(resCtrl.getCurrentReservation(), "Kladde-reservationen burde være oprettet i memeory");
+		assertNotNull(patient, "Patient should exist in DB");
+		assertNotNull(resCtrl.getCurrentReservation(), "Draft reservation should be created in memory");
 		assertEquals(patient, resCtrl.getCurrentReservation().getPatient());
 		
 		//TRIN 2: Vælg behandler
 		int testEmployeeId = 4;
 		Employee employee = resCtrl.selectEmployee(testEmployeeId);
 		
-		assertNotNull(employee, "Behandleren burde findes i databasen");
-		assertEquals("Behandler", employee.getType(), "Medarbejderen burde være af typen 'Behandler'");
+		assertNotNull(employee, "Practitioner should exist in DB");
+		assertEquals("Behandler", employee.getType(), "Employee must be of the type 'Behandler'");
 		assertEquals(employee, resCtrl.getCurrentReservation().getEmployee());
 		
 		// TRIN 3: Vælg behandling
 		String testTreatmentName = "Almindelig Fodbehandling";
 		Treatment treatment = resCtrl.selectTreatment(testTreatmentName);
 		
-		assertNotNull(treatment, "Behandlingen burde findes i databasen");
+		assertNotNull(treatment, "Treatment should exist in DB");
 		assertEquals(treatment, resCtrl.getCurrentReservation().getTreatment());
 		
 		// TRIN 4: vælg dato og tid samt tjek kalender-tilgængelighed
@@ -60,17 +67,61 @@ public class ReservationControllerTest {
 		LocalTime testTime = LocalTime.of(10, 0); // Kl. 10:00
 		boolean isAvailable = resCtrl.selectDateAndTime(testDate, testTime);
 		
-		assertTrue(isAvailable, "tidspunktet bure være ledigt i databasen");
+		assertTrue(isAvailable, "time should be available in DB");
 		assertEquals(testDate, resCtrl.getCurrentReservation().getDate());
 		assertEquals(testTime, resCtrl.getCurrentReservation().getStartTime());
 		
 		// TRIN 5: Bekræft og persister reservationen i SQL Server
 		boolean confirmed = resCtrl.confirmReservation();
 		
-		assertTrue(confirmed, "Reservationen burede være gemt i SQL Server databasen");
+		assertTrue(confirmed, "Reservation should be saved in SQL Server DB");
 		
 		//verificer at kladde-reservationen er nulstillet efter gemning
-		assertNull(resCtrl.getCurrentReservation(), "Kladden i memory skal nulstilles efter fuldført booking");
+		assertNull(resCtrl.getCurrentReservation(), "Draft in memory should be reset after complete reservation");
+	}
+	
+	@Test
+	@DisplayName("Validation: failure with booking outside of opening hours(f.eks. kl. 07:00)")
+	public void testSelectTimeOutsideOpeningHours() throws DataAccessException {
+		// Opretter info for trin 1-3
+		resCtrl.findPatient("20112233");
+		resCtrl.selectEmployee(4);
+		resCtrl.selectTreatment("Almindelig fodbehandling");
+		
+		LocalDate testDate = LocalDate.now().plusDays(2);
+		LocalTime tooEarlyTime = LocalTime.of(7, 0); // Kl. 07:00 (før åbningstid kl. 08:00)
+		
+		assertThrows(IllegalArgumentException.class, () -> {
+			resCtrl.selectDateAndTime(testDate, tooEarlyTime);
+		}, "Expected IllegalArgumentException validating reservation");
+	}
+	
+	@Test
+	@DisplayName("Validation: failure with booking on past date")
+	public void testSelectDateInPast() throws DataAccessException {
+		// Opretter info for trin 1-3
+		resCtrl.findPatient("20112233");
+        resCtrl.selectEmployee(6);
+        resCtrl.selectTreatment("Almindelig fodbehandling");
+        
+        LocalDate pastDate = LocalDate.now().minusDays(1); // i går
+        LocalTime validTime = LocalTime.of(10, 0);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+        	resCtrl.selectDateAndTime(pastDate, validTime);
+        }, "Expected IllegalArgumentException booking on past date");
+	}
+	
+	@Test
+	@DisplayName("Condition Check: failure confirming incomplete reservation")
+	public void testConfrimIncompleteReservation() throws DataAccessException {
+		// Prøver at bekræfte uden at have udfyldt alle trin
+		resCtrl.findPatient("20112233");
+        resCtrl.selectTreatment("Almindelig fodbehandling");
+        
+        assertThrows(IllegalStateException.class, () -> {
+        	resCtrl.confirmReservation();
+        }, "Expected IllegalStateException confirming incomplete reservation");
 	}
 	
 }
