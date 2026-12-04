@@ -13,27 +13,27 @@ import model.Reservation;
 public class JournalDB implements JournalDAO{
 	
 	private static final String UPDATE_NOTES =
-			"UPDATE product SET notes = ? WHERE entry_id = ?";
+			"UPDATE JournalEntry SET notes = ? WHERE entry_id = ?";
 	
 	private static final String SELECT_BY_ID =
 			"SELECT j.entry_date, j.notes, j.patient_id, j.empyee_id" + "FROM journal j ";
 	
 	private static final String INSERT_JOURNAL =
-			"INSERT INTO JournalEntry (entry_id, entry_date, notes, patient_id, employee_id) VALUES (?, ?, ?)";
+			"INSERT INTO JournalEntry (entry_id, entry_date, notes, patient_id, employee_id) VALUES (?, ?, ?, ?, ?)";
 	
 	@Override
 	public JournalEntry findByEntry(Reservation r) throws DataAccessException {
-		JournalEntry je = null;
 		final int reservation_id = r.getReservationId();
+		
 		try (Connection con = DBConnection.getInstance().getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_BY_ID)) {
 			ps.setInt(1, reservation_id);
 		    try (ResultSet rs = ps.executeQuery()) {
-		    	if (rs.next()) { je = buildObject(rs, r); }
+		    	if (rs.next()) { return new JournalEntry(rs.getInt("entry_id"), r); }
 		    }
 	    } catch (SQLException e) {
 	    	throw new DataAccessException("Error when looking up journal entry by reservation id: " + reservation_id, e);
 	    }
-		return je;
+		return null;
 	}
 
 	@Override
@@ -66,9 +66,5 @@ public class JournalDB implements JournalDAO{
 		} catch (SQLException e) {
 			throw new DataAccessException("Could not add journal entry: " + e.getMessage(), e);
 		}
-	}
-	
-	private JournalEntry buildObject(ResultSet rs, Reservation r) throws SQLException {
-		return new JournalEntry(rs.getInt("entry_id"), r);
 	}
 }
