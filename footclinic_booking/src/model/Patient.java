@@ -5,6 +5,7 @@ public class Patient extends Person {
 	private String address;
 	private String zipcode;
 	private String city;
+	
 		
 	public Patient(int id, String name, String phonenr, String email, String cpr, String address, String zipcode, String city) {
 		super(id, name, phonenr, email);
@@ -52,5 +53,17 @@ public class Patient extends Person {
 
 	public void setCity(String city) {
 		this.city = city;
+	}
+	
+	public void setInfo(String name, String phonenr, String email, String cpr,
+			String address, String zipcode, String city)
+	{
+		setName(name);
+		setPhonenr(phonenr);
+		setEmail(email);
+		setCpr(cpr);
+		setAddress(address);
+		setZipcode(zipcode);
+		setCity(city);
 	}
 }
