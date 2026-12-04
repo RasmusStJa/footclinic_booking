@@ -13,22 +13,23 @@ public class TreatmentDB implements TreatmentDAO {
 	private static final String INSERT_TREATMENT 	= "INSERT INTO Treatment (treatment_id, name, duration_min, price) VALUES (?, ?, ?, ?)";
 	private static final String UPDATE_TREATMENT 	= "UPDATE Treatment SET (name, duration_min, price) VALUES (?, ?, ?) WHERE entry_id = ?";
 	private static final String DELETE_TREATMENT	= "DELETE FROM Treatment WHERE treatment_id = ?";
+	
 	@Override
-	public Treatment findTreatmentByName(String name) throws DataAccessException {		
+	public Treatment findTreatmentByName(String name) throws DataAccessException {	
+		Treatment t = null;
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement stmt = con.prepareStatement(FIND_TREATMENT)) {
-			
 			stmt.setString(1, name);
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				if(rs.next()) {
-					return new Treatment(rs);
+					t = new Treatment(rs);
 				}
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException("Error finding treatment: " + name, e);
 		}
-		return null;
+		return t;
 	}
 
 	@Override
