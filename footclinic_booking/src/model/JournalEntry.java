@@ -9,14 +9,15 @@ public class JournalEntry {
 	String notes;
 	Reservation reservation;
 	
+	public JournalEntry(int entryNum, Reservation reservation, String notes) {
+		this(entryNum, reservation);
+		setNotes(notes);
+	}
+	
 	public JournalEntry(int entryNum, Reservation reservation) {
 		setEntryNum(entryNum);
+		setReservation(reservation);
 		setDate(getReservation().getDate());
-	}
-	public JournalEntry(int entryNum, Reservation reservation, String notes) {
-		setEntryNum(entryNum);
-		setDate(getReservation().getDate());
-		setNotes(notes);
 	}
 	
 	public String getNotes()			{ return notes;								}
@@ -33,5 +34,4 @@ public class JournalEntry {
 	public void setDate(Date date)				{ setDate(date.toLocalDate());			}
 	public void setDate(String date) 			{ setDate(LocalDate.parse(date));		}
 	public void setDate(LocalDate date) 		{ this.date = date; 					}
-	
 }
