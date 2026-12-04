@@ -10,8 +10,8 @@ import java.sql.Statement;
 
 public class TreatmentDB implements TreatmentDAO {
 	private static final String FIND_TREATMENT 		= "SELECT treatment_id, name, duration_min, price FROM Treatment WHERE name = ?";
-	private static final String INSERT_TREATMENT 	= "INSERT INTO Treatment (treatment_id, name, duration_min, price) VALUES (?, ?, ?)";
-	private static final String UPDATE_TREATMENT 	= "UPDATE JournalEntry SET notes = ? WHERE entry_id = ?";
+	private static final String INSERT_TREATMENT 	= "INSERT INTO Treatment (treatment_id, name, duration_min, price) VALUES (?, ?, ?, ?)";
+	private static final String UPDATE_TREATMENT 	= "UPDATE Treatment SET (name, duration_min, price) VALUES (?, ?, ?) WHERE entry_id = ?";
 	
 	@Override
 	public Treatment findTreatmentByName(String name) throws DataAccessException {		
@@ -48,8 +48,16 @@ public class TreatmentDB implements TreatmentDAO {
 	
 	@Override
 	public void updateTreatment(Treatment t) throws DataAccessException {
-		// TODO Auto-generated method stub
-		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement ps = con.prepareStatement(UPDATE_TREATMENT)) {
+			
+			ps.setInt(1, 	t.getTreatmentId());
+			ps.setString(2, t.getName());
+			ps.setInt(3, 	t.getDurationMin());
+			ps.setDouble(4, t.getPrice());
+		} catch (SQLException e) {
+			throw new DataAccessException("Could not update journal entry.", e);
+		}
 	}
 
 	@Override
