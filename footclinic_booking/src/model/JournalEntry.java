@@ -8,10 +8,15 @@ public class JournalEntry {
 	LocalDate date;
 	String notes;
 	Reservation reservation;
-
-	JournalEntry(int entryNum, Reservation reservation) {
+	
+	public JournalEntry(int entryNum, Reservation reservation) {
 		setEntryNum(entryNum);
 		setDate(getReservation().getDate());
+	}
+	public JournalEntry(int entryNum, Reservation reservation, String notes) {
+		setEntryNum(entryNum);
+		setDate(getReservation().getDate());
+		setNotes(notes);
 	}
 	
 	public String getNotes()			{ return notes;								}
