@@ -28,7 +28,7 @@ public class JournalDB implements JournalDAO{
 		try (Connection con = DBConnection.getInstance().getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_BY_ID)) {
 			ps.setInt(1, reservation_id);
 		    try (ResultSet rs = ps.executeQuery()) {
-		    	if (rs.next()) { /*je = buildObject(rs);*/ }
+		    	if (rs.next()) { je = buildObject(rs, r); }
 		    }
 	    } catch (SQLException e) {
 	    	throw new DataAccessException("Error when looking up journal entry by reservation id: " + reservation_id, e);
@@ -56,39 +56,19 @@ public class JournalDB implements JournalDAO{
 	public void addJournalEntry(JournalEntry j) throws DataAccessException {			
 		try (Connection con = DBConnection.getInstance().getConnection();
 			PreparedStatement ps = con.prepareStatement(INSERT_JOURNAL, Statement.RETURN_GENERATED_KEYS)) {
-				
-			ps.setInt(1, j.getId());
-			ps.setDate(2, Date.valueOf(j.getDate()));
-			ps.setString(3, j.getNotes());
-			ps.setInt(4, j.getEmployee().getId());
-			ps.setInt(5,  j.getPatient().getId());
-			ps.executeUpdate();
 			
+			ps.setInt(1, 	j.getId());
+			ps.setDate(2, 	Date.valueOf(j.getDate()));
+			ps.setString(3, j.getNotes());
+			ps.setInt(4, 	j.getEmployee().getId());
+			ps.setInt(5,  	j.getPatient().getId());
+			ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new DataAccessException("Could not add journal entry: " + e.getMessage(), e);
 		}
 	}
-	/*
-	private JournalEntry buildObject(ResultSet rs) throws SQLException {
-		JournalEntry je = null;
-		return new JournalEntry(
-				rs.getInt("entry_id"),
-				,
-				rs.getDate("date").toLocalDate(),
-				rs.getInt("patient_id")
-				);
-		//patient_id
-		//employee_id
-		//notes
-		  String phoneno = rs.getString("phoneno");
-		  String name = rs.getString("name");
-		  String address = rs.getString("address");
-		  int zipCodeVal = rs.getInt("zipcode");
-		  String city = rs.getString("city");
-		  if (city == null) {
-		    city = "";
-		  }
-		  String typeStr = rs.getString("type");
-		  return je;
-		} */
+	
+	private JournalEntry buildObject(ResultSet rs, Reservation r) throws SQLException {
+		return new JournalEntry(rs.getInt("entry_id"), r);
+	}
 }
