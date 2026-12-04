@@ -1,6 +1,7 @@
 package controller;
 
 import model.Employee;
+import model.Treatment;
 import db.EmployeeDAO;
 import db.EmployeeDB;
 import db.DataAccessException;
@@ -21,4 +22,27 @@ public class EmployeeController {
 	public Employee findEmployeeById(int id) throws DataAccessException {
 		return employeeDAO.findEmployeeById(id);
 	}
-}
+	
+	public Employee createEmployee(String name, String phonenr, String email, String type) {
+		Employee e = new Employee(name, phonenr, email, type);
+		employeeDAO.addEmployee(e);
+		return e;
+	}
+	
+	public void updateEmployee(Employee e) {
+		employeeDAO.updateEmployee(e);
+	
+	}
+	
+	public void deleteEmployee(int id) {
+		employeeDAO.deleteEmployee(id);
+		
+	}
+	
+	public void assignATreatment(Employee e, Treatment t) {
+		if (e !=null && t !=null) {
+			employeeDAO.addTreatmentToEmployee(e, t);
+			
+	}
+	}
+	}

@@ -5,8 +5,30 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class EmployeeDB implements EmployeeDAO {
+	
+		
+	
+	public void addEmployee(Employee e) throws DataAccessException {
+		String sql = "INSERT INTO Employee (name, phonenr, email, type) VALUES (?, ?, ?, ?)";
+		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+			ps.setString(1, e.getName());
+			ps.setString(2, e.getPhonenr());
+			ps.setString(3, e.getEmail());
+			ps.setString(4, e.getType());
+			ps.executeUpdate();
+
+			ResultSet keys = ps.getGeneratedKeys();
+			if (keys.next()) {
+				e.setId(keys.getInt(1));
+			}
+		} catch (SQLException ex) {
+			throw new DataAccessException("Kunne ikke oprette medarbejder", ex);
+		}
+	}
+	
 
 	@Override
 	public Employee findEmployeeById(int id) throws DataAccessException {
@@ -39,4 +61,10 @@ public class EmployeeDB implements EmployeeDAO {
 		}
 		return employee;
 	}
+
+	private Connection con() {
+		// TODO Auto-generated method stub
+		return null;
 }
+}
+
