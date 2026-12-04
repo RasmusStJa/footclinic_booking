@@ -12,7 +12,7 @@ public class TreatmentDB implements TreatmentDAO {
 	private static final String FIND_TREATMENT 		= "SELECT treatment_id, name, duration_min, price FROM Treatment WHERE name = ?";
 	private static final String INSERT_TREATMENT 	= "INSERT INTO Treatment (treatment_id, name, duration_min, price) VALUES (?, ?, ?, ?)";
 	private static final String UPDATE_TREATMENT 	= "UPDATE Treatment SET (name, duration_min, price) VALUES (?, ?, ?) WHERE entry_id = ?";
-	
+	private static final String DELETE_TREATMENT	= "DELETE FROM Treatment WHERE treatment_id = ?";
 	@Override
 	public Treatment findTreatmentByName(String name) throws DataAccessException {		
 		try (Connection con = DBConnection.getInstance().getConnection();
@@ -26,7 +26,7 @@ public class TreatmentDB implements TreatmentDAO {
 				}
 			}
 		} catch (SQLException e) {
-			throw new DataAccessException("fejl ved søgning efter behandling/treatment med navn: " + name, e);
+			throw new DataAccessException("Error finding treatment: " + name, e);
 		}
 		return null;
 	}
@@ -42,7 +42,7 @@ public class TreatmentDB implements TreatmentDAO {
 			ps.setDouble(4, t.getPrice());
 			ps.executeUpdate();
 		} catch (SQLException e) {
-			throw new DataAccessException("Could not add journal entry: " + e.getMessage(), e);
+			throw new DataAccessException("Could not add treatment: " + e.getMessage(), e);
 		}
 	}
 	
@@ -56,13 +56,17 @@ public class TreatmentDB implements TreatmentDAO {
 			ps.setInt(3, 	t.getDurationMin());
 			ps.setDouble(4, t.getPrice());
 		} catch (SQLException e) {
-			throw new DataAccessException("Could not update journal entry.", e);
+			throw new DataAccessException("Could not update treatment: " + e.getMessage(), e);
 		}
 	}
 
 	@Override
 	public void deleteTreatment(Treatment t) throws DataAccessException {
-		// TODO Auto-generated method stub
-		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(FIND_TREATMENT)) {
+			stmt.executeQuery();
+		} catch (SQLException e) {
+			throw new DataAccessException("Error deleting treatment: " + t, e);
+		}		
 	}
 }
