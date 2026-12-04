@@ -3,5 +3,8 @@ package db;
 import model.Treatment;
 
 public interface TreatmentDAO {
+	void addTreatment(Treatment t) throws DataAccessException;
 	Treatment findTreatmentByName(String name) throws DataAccessException;
+	void updateTreatment(Treatment t) throws DataAccessException;
+	void deleteTreatment(Treatment t) throws DataAccessException;
 }
