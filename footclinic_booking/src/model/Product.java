@@ -7,6 +7,7 @@ public class Product {
 	double purchasePrice;
 	int qty;
 	
+	//With explicit purchase price
 	public Product(int productNum, String name, double price, double purchasePrice, int qty) {
 		setProductNum(productNum);
 		setName(name);
@@ -15,12 +16,9 @@ public class Product {
 		setQty(qty);
 	}
 	
+	//Without explicit purchase price
 	public Product(int productNum, String name, double price, int qty) {
-		setProductNum(productNum);
-		setName(name);
-		setPrice(price);
-		setPurchasePrice(price);
-		setQty(qty);
+		this(productNum, name, price, price, qty);
 	}
 	
 	public int getProductNum() 			{ return productNum; 	}
