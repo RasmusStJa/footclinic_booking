@@ -110,7 +110,9 @@ public class EmployeeDB implements EmployeeDAO {
 	private Connection con() {
 		// TODO Auto-generated method stub
 		return null;
-	
+}
+
+
 	@Override
 	public List<Employee> getAllEmployees() throws DataAccessException {
 		List<Employee> list = new ArrayList<>();
@@ -127,6 +129,5 @@ public class EmployeeDB implements EmployeeDAO {
 		}
 		return list;
 	}
-}
 }
 

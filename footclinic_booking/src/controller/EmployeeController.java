@@ -42,11 +42,10 @@ public class EmployeeController {
 		
 	}
 	
-	public void assignATreatment(Employee e, Treatment t) {
+	public void assignATreatment(Employee e, Treatment t) throws DataAccessException {
 		if (e !=null && t !=null) {
 			employeeDAO.addTreatmentToEmployee(e, t);
 			
-	}
 	}
 	}
 	public List<Employee> getAllEmployees() throws DataAccessException {
