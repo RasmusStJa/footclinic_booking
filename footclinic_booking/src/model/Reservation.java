@@ -24,26 +24,20 @@ public class Reservation {
 		setStatus(Status.UNCONFIRMED);
 	}
 	
+	//Status as enum
+		public Reservation(int reservationId, LocalDate date, LocalTime startTime, Status status, Patient patient, Employee employee, Treatment treatment) {
+			setReservationId(reservationId);
+			setDate(date);
+			setStartTime(startTime);
+			setStatus(status);
+			setPatient(patient);
+			setEmployee(employee);
+			setTreatment(treatment);
+		}
+	
 	//Status as String
 	public Reservation(int reservationId, LocalDate date, LocalTime startTime, String status, Patient patient, Employee employee, Treatment treatment) {
-		setReservationId(reservationId);
-		setDate(date);
-		setStartTime(startTime);
-		setStatus(status);
-		setPatient(patient);
-		setEmployee(employee);
-		setTreatment(treatment);
-	}
-	
-	//Status as enum
-	public Reservation(int reservationId, LocalDate date, LocalTime startTime, Status status, Patient patient, Employee employee, Treatment treatment) {
-		setReservationId(reservationId);
-		setDate(date);
-		setStartTime(startTime);
-		setStatus(status);
-		setPatient(patient);
-		setEmployee(employee);
-		setTreatment(treatment);
+		this(reservationId, date, startTime, Status.valueOf(status), patient, employee, treatment);
 	}
 	
 	//Calcualtes startTime from endtime and treatment duration
