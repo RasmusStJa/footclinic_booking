@@ -23,18 +23,18 @@ public class EmployeeController {
 		return employeeDAO.findEmployeeById(id);
 	}
 	
-	public Employee createEmployee(String name, String phonenr, String email, String type) {
+	public Employee createEmployee(String name, String phonenr, String email, String type) throws DataAccessException {
 		Employee e = new Employee(name, phonenr, email, type);
 		employeeDAO.addEmployee(e);
 		return e;
 	}
 	
-	public void updateEmployee(Employee e) {
+	public void updateEmployee(Employee e) throws DataAccessException {
 		employeeDAO.updateEmployee(e);
 	
 	}
 	
-	public void deleteEmployee(int id) {
+	public void deleteEmployee(int id) throws DataAccessException {
 		employeeDAO.deleteEmployee(id);
 		
 	}
