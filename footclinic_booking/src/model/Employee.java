@@ -21,5 +21,10 @@ public class Employee extends Person {
 	public void setType(String type) {
 		this.type = type;
 	}
+	
+	@Override
+	public String toString() {
+		return getName() + " (" + getType() + ")";
+	}
 
 }

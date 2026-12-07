@@ -3,6 +3,9 @@ package controller;
 import model.Employee;
 import db.EmployeeDAO;
 import db.EmployeeDB;
+
+import java.util.List;
+
 import db.DataAccessException;
 
 public class EmployeeController {
@@ -20,5 +23,9 @@ public class EmployeeController {
 	
 	public Employee findEmployeeById(int id) throws DataAccessException {
 		return employeeDAO.findEmployeeById(id);
+	}
+	
+	public List<Employee> getAllEmployees() throws DataAccessException {
+		return employeeDAO.getAllEmployees();
 	}
 }

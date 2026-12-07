@@ -49,6 +49,9 @@ public class Treatment {
 		this.price = price;
 	}
 	
-	
+	@Override
+	public String toString() {
+		return getName() + " (" + getDurationMin() + " min - " + getPrice() + " DKK)";
+	}
 
 }
