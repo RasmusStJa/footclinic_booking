@@ -35,9 +35,24 @@ public class PatientController {
 String address, String zipcode, String city) {
 		currentPatient.setInfo(name, phonenr, email, cpr, address, zipcode, city);
 	}
+
 	
-	public void confirmPatient()
+	public void confirmPatient() throws DataAccessException
 	{
+		if(currentPatient == null ||
+				currentPatient.getName() == null ||
+				currentPatient.getPhonenr() == null ||
+				currentPatient.getEmail() == null ||
+				currentPatient.getCpr() == null ||
+				currentPatient.getAddress() == null ||
+		     	currentPatient.getZipcode() == null ||
+		    	currentPatient.getCity() == null){
+			throw new IllegalStateException("Patient is missing information and can't be saved in the system");
+		}
 		
+		// Gem i databasen via DAO
+		patientDAO.addPatient(currentPatient);
+		this.currentPatient = null;
+		}
+	
 	}
-}
