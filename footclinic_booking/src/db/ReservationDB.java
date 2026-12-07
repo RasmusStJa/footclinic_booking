@@ -10,6 +10,8 @@ import java.sql.Statement;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ReservationDB implements ReservationDAO {
 
@@ -70,5 +72,36 @@ public class ReservationDB implements ReservationDAO {
 		} catch (SQLException e) {
 			throw new DataAccessException("Fejl ved oprettelse af reservation i SQL Server databasen", e);
 		}
+	}
+
+	@Override
+	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
+		List<Reservation> list = new ArrayList<>();
+		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, t.duration_min "
+					+ "FROM reservation r "
+					+ "JOIN Treatement t ON r.treatment_id = t.treatment_id "
+					+ "WHERE r.date = ? AND r.status != 'Annulleret'";
+		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(sql)) {
+			
+			stmt.setDate(1, Date.valueOf(date));
+			
+			try (ResultSet rs = stmt.executeQuery()) {
+				while (rs.next()) {
+					Reservation r = new Reservation();
+					r.setStartTime(rs.getTime("start_time").toLocalTime());
+					
+					r.getEmployee().setId(rs.getInt("employee_id"));
+					
+					r.getTreatment().setDurationMin(rs.getInt("duration_min"));
+					
+					list.add(r);
+				}
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Error fetching reservations", e);
+		}
+		return list;
 	}
 }
