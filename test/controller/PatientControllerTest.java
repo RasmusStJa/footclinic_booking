@@ -1,13 +1,11 @@
 package controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.IOException;
 import java.sql.SQLException;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 
@@ -28,7 +26,7 @@ public class PatientControllerTest {
 	}
 	
 	@Test
-	public void testCreatingPatient() 
+	public void testCreatingPatient() throws DataAccessException 
 	{
 	 Patient p = pntCtrl.createPatient();
 	assertNotNull(p, "Patient has to be created succesfully");
@@ -42,8 +40,8 @@ public class PatientControllerTest {
 	assertNotNull(p.getZipcode(), "Zipcode must be filled in");
 	assertNotNull(p.getCity(), "City Must be filled in");
 	assertNotNull(pntCtrl.getCurrentPatient());
+	pntCtrl.createPatient();
+	assertNotNull(pntCtrl.findPatientByPhone("21967910"));
 	
 	}
-
-	
 }
