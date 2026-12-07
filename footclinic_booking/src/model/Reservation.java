@@ -51,13 +51,14 @@ public class Reservation {
 		if (startTime == null || treatment == null) { return null; }
 		return startTime.plusMinutes(treatment.getDurationMin());
 	}
-	public int getReservationId() 	{ return reservationId; }
-	public LocalDate getDate() 		{ return date; 			}
-	public LocalTime getStartTime() { return startTime; 	}
-	public Status getStatus() 		{ return status; 		}
-	public Patient getPatient() 	{ return patient; 		}
-	public Employee getEmployee() 	{ return employee; 		}
-	public Treatment getTreatment() { return treatment; 	}
+	public int getReservationId() 	{ return reservationId; 			}
+	public LocalDate getDate() 		{ return date; 						}
+	public LocalTime getStartTime() { return startTime; 				}
+	public Status getStatus() 		{ return status; 					}
+	public String getStatusString() { return getStatus().toString();	}
+	public Patient getPatient() 	{ return patient; 					}
+	public Employee getEmployee() 	{ return employee; 					}
+	public Treatment getTreatment() { return treatment; 				}
 	
 	public void setReservationId(int reservationId) { this.reservationId = reservationId; 	}
 	public void setStartTime(LocalTime startTime) 	{ this.startTime = startTime; 			}
