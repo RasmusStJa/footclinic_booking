@@ -9,6 +9,7 @@ import db.ReservationDB;
 import db.DataAccessException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public class ReservationController {
 
@@ -149,5 +150,17 @@ public class ReservationController {
 	 */
 	public void cancelReservation() {
 		this.currentReservation = null;
+	}
+	
+	public List<Employee> getAllEmployees() throws DataAccessException {
+		return employeeController.getAllEmployees();
+	}
+	
+	public List<Treatment> getAllTreatments() throws DataAccessException {
+		return treatmentController.getAllTreatments();
+	}
+	
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin);
 	}
 }

@@ -1,5 +1,7 @@
 package db;
 
+import java.util.List;
+
 import model.Employee;
 import model.Treatment;
 
@@ -9,4 +11,5 @@ public interface EmployeeDAO {
 	void updateEmployee(Employee e) throws DataAccessException;
 	void deleteEmployee(int id) throws DataAccessException;
 	void addTreatmentToEmployee(Employee e, Treatment t) throws DataAccessException;
+	List<Employee> getAllEmployees() throws DataAccessException;
 }

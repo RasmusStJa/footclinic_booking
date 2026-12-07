@@ -34,4 +34,9 @@ public class Employee extends Person {
     		treatments.add(t);    	 
     }
   }
+	@Override
+	public String toString() {
+		return getName() + " (" + getType() + ")";
+	}
+
 }

@@ -3,6 +3,9 @@ package controller;
 import model.Treatment;
 import db.TreatmentDAO;
 import db.TreatmentDB;
+
+import java.util.List;
+
 import db.DataAccessException;
 
 public class TreatmentController {
@@ -19,5 +22,9 @@ public class TreatmentController {
 	 */
 	public Treatment findTreatmentByName(String name) throws DataAccessException {
 		return treatmentDAO.findTreatmentByName(name);
+	}
+	
+	public List<Treatment> getAllTreatments() throws DataAccessException {
+		return treatmentDAO.getAllTreatments();
 	}
 }

@@ -4,6 +4,9 @@ import model.Employee;
 import model.Treatment;
 import db.EmployeeDAO;
 import db.EmployeeDB;
+
+import java.util.List;
+
 import db.DataAccessException;
 
 public class EmployeeController {
@@ -46,3 +49,7 @@ public class EmployeeController {
 	}
 	}
 	}
+	public List<Employee> getAllEmployees() throws DataAccessException {
+		return employeeDAO.getAllEmployees();
+	}
+}

@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeDB implements EmployeeDAO {
 	
@@ -108,6 +110,23 @@ public class EmployeeDB implements EmployeeDAO {
 	private Connection con() {
 		// TODO Auto-generated method stub
 		return null;
+	
+	@Override
+	public List<Employee> getAllEmployees() throws DataAccessException {
+		List<Employee> list = new ArrayList<>();
+		String sql = "SELECT p.person_id AS id, CONCAT(p.first_name, ' ', p.last_name) AS name, p.phone AS phonenr, p.email, e.type " 
+					+ "FROM Person p JOIN Employee e ON p.person_id = e.employee_id";
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(sql);
+				ResultSet rs = stmt.executeQuery()) {
+			while (rs.next()) {
+				list.add(new Employee(rs.getInt("id"), rs.getString("name"), rs.getString("phonenr"), rs.getString("email"), rs.getString("type")));
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Failure fetching list of all employees", e);
+		}
+		return list;
+	}
 }
 }
 
