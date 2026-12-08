@@ -25,11 +25,15 @@ public class PatientControllerTest {
 		TestUtilitiesDB.insertDataDB();
 	}
 	
+	//full run of create patient 
 	@Test
 	public void testCreatingPatient() throws DataAccessException 
 	{
+	//patient is created
 	 Patient p = pntCtrl.createPatient();
 	assertNotNull(p, "Patient has to be created succesfully");
+	
+	//patient into is added and checked if set
 	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
 	"Højvangsvej 11", "1500", "Aalborg");
 	assertNotNull(p.getName(), "Name must be filled in");
@@ -39,9 +43,12 @@ public class PatientControllerTest {
 	assertNotNull(p.getAddress(), "Address must be filled in");
 	assertNotNull(p.getZipcode(), "Zipcode must be filled in");
 	assertNotNull(p.getCity(), "City Must be filled in");
-	assertNotNull(pntCtrl.getCurrentPatient());
-	pntCtrl.createPatient();
-	assertNotNull(pntCtrl.findPatientByPhone("21967910"));
 	
+	//making sure current patient is set
+	assertNotNull(pntCtrl.getCurrentPatient());
+	
+	//checking if patient was added to database
+	pntCtrl.confirmPatient();
+	assertNotNull(pntCtrl.findPatientByPhone("21967910"));
 	}
 }
