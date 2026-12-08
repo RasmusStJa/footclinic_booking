@@ -33,7 +33,7 @@ public class PatientControllerTest {
 	 Patient p = pntCtrl.createPatient();
 	assertNotNull(p, "Patient has to be created succesfully");
 	
-	//patient into is added and checked if set
+	//patient into is added and checked if set / not null
 	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
 	"Højvangsvej 11", "1500", "Aalborg");
 	assertNotNull(p.getName(), "Name must be filled in");
@@ -86,12 +86,12 @@ public class PatientControllerTest {
 	@Test
 	public void enterPatientInfoSomeNull()
 	{
-		//Creation of patient
-		Patient p = pntCtrl.createPatient();
+	//Creation of patient
+	Patient p = pntCtrl.createPatient();
 		
-		//Changing info on patient
-		assertThrows(IllegalArgumentException.class, () -> {
-		pntCtrl.enterPatientInfo("Lars", "21967910", null, null, null, null, "Aalborg");
+	//Changing info on patient
+	assertThrows(IllegalArgumentException.class, () -> {
+	pntCtrl.enterPatientInfo("Lars", "21967910", null, null, null, null, "Aalborg");
     }, "Expected IllegalArgumentException patient info cannot be set to null.");
 	}
 	
