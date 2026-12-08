@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class PatientDB implements PatientDAO {
 
@@ -46,4 +47,30 @@ public class PatientDB implements PatientDAO {
 		return patient;
 	}
 
+	@Override
+	public void addPatient(Patient p) throws DataAccessException {
+		String sql = "INSERT INTO Patient (name, phonenr, email, cpr, address, zipcode, city) VALUES (?, ?, ?, ?, ?, ?, ?)";
+		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+			ps.setString(1, p.getName());
+			ps.setString(2, p.getPhonenr());
+			ps.setString(3, p.getEmail());
+			ps.setString(4, p.getCpr());
+			ps.setString(5, p.getAddress());
+			ps.setString(6, p.getZipcode());
+			ps.setString(7, p.getCity());
+			ps.executeUpdate();
+
+			ResultSet keys = ps.getGeneratedKeys();
+			if (keys.next()) {
+				p.setId(keys.getInt(1));
+			}
+		} catch (SQLException ex) {
+			throw new DataAccessException("Kunne ikke oprette patient", ex);
+		}
+	}
+		
+	private Connection con() {
+		// TODO Auto-generated method stub
+		return null;
+}
 }

@@ -10,13 +10,22 @@ import java.sql.Statement;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ReservationDB implements ReservationDAO {
 
 	@Override
-	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime) throws DataAccessException {
-		String sql = "SELECT COUNT(*) FROM Reservation " +
-					"WHERE employee_id = ? ADN date = ? AND start_time = ? AND status != 'Annuleret'";
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		String sql = "SELECT COUNT(*) FROM Reservation r " +
+					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
+					"WHERE employee_id = ? " + 
+					"AND date = ? " +
+					"AND status != 'Annulleret' " +
+					"AND CAST(? AS TIME) < CAST(DATEADD(minute, t.duration_min, r.start_time) AS TIME) " +
+					"AND CAST(? AS TIME) > r.start_time";
+		
+		LocalTime endTime = startTime.plusMinutes(durationMin);
 		
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -24,6 +33,7 @@ public class ReservationDB implements ReservationDAO {
 			stmt.setInt(1, employeeId);
 			stmt.setDate(2, Date.valueOf(date));
 			stmt.setTime(3, Time.valueOf(startTime));
+			stmt.setTime(4, Time.valueOf(endTime));
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
@@ -62,5 +72,36 @@ public class ReservationDB implements ReservationDAO {
 		} catch (SQLException e) {
 			throw new DataAccessException("Fejl ved oprettelse af reservation i SQL Server databasen", e);
 		}
+	}
+
+	@Override
+	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
+		List<Reservation> list = new ArrayList<>();
+		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, t.duration_min "
+					+ "FROM reservation r "
+					+ "JOIN Treatement t ON r.treatment_id = t.treatment_id "
+					+ "WHERE r.date = ? AND r.status != 'Annulleret'";
+		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(sql)) {
+			
+			stmt.setDate(1, Date.valueOf(date));
+			
+			try (ResultSet rs = stmt.executeQuery()) {
+				while (rs.next()) {
+					Reservation r = new Reservation();
+					r.setStartTime(rs.getTime("start_time").toLocalTime());
+					
+					r.getEmployee().setId(rs.getInt("employee_id"));
+					
+					r.getTreatment().setDurationMin(rs.getInt("duration_min"));
+					
+					list.add(r);
+				}
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Error fetching reservations", e);
+		}
+		return list;
 	}
 }

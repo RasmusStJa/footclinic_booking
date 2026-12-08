@@ -1,5 +1,166 @@
 package controller;
 
+import model.Reservation;
+import model.Patient;
+import model.Employee;
+import model.Treatment;
+import db.ReservationDAO;
+import db.ReservationDB;
+import db.DataAccessException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
 public class ReservationController {
 
+	private PatientController patientController;
+	private EmployeeController employeeController;
+	private TreatmentController treatmentController;
+	private ReservationDAO reservationDAO;
+	
+	//Igangværende kladde/reservation (In-memory state)
+	private Reservation currentReservation;
+	
+	public ReservationController() throws DataAccessException {
+		this.patientController = new PatientController();
+		this.employeeController = new EmployeeController();
+		this.treatmentController = new TreatmentController();
+		this.reservationDAO = new ReservationDB();
+	}
+	
+	/**
+	 * TRIN 1: Søg patient via telefonnummer og opret ny kladde-reservation
+	 */
+	public Patient findPatient(String phone) throws DataAccessException {
+		Patient p = patientController.findPatientByPhone(phone);
+		if (p != null) {
+			// Opret ny tom kladde i memory og tilknyt patienten
+			this.currentReservation = new Reservation();
+			this.currentReservation.setPatient(p);
+		}
+		return p;
+	}
+	
+	/**
+	 * TRIN 2: Vælg og tilknyt behandler til kladden
+	 */
+	public Employee selectEmployee(int employeeId) throws DataAccessException {
+		if(currentReservation == null) {
+			throw new IllegalStateException("Please choose a patient first");
+		}
+		
+		Employee e = employeeController.findEmployeeById(employeeId);
+		if (e != null) {
+			//Forretningsregel: kun bahndlere kan tilknyttes en reservation
+			if (!"Behandler".equalsIgnoreCase(e.getType())) {
+				throw new IllegalArgumentException("Employee: " + e.getName() + " is of type: " + e.getType() + " and can't be selected as 'Behandler'");
+			}
+			
+			currentReservation.setEmployee(e);
+		}
+		return e;
+	}
+	
+	/**
+	 * TRIN 3: Vælg og tilknyt ydelse til kladden
+	 */
+	public Treatment selectTreatment(String treatmentName) throws DataAccessException {
+		if(currentReservation == null) {
+			throw new IllegalStateException("Please choose a patient first");
+		}
+		
+		Treatment t = treatmentController.findTreatmentByName(treatmentName);
+		if(t != null) {
+			currentReservation.setTreatment(t);
+		}
+		return t;
+	}
+	
+	/**
+	 * TRIN 4: Tidsvalg og kalendervalidering mod SQL Server
+	 */
+	public boolean selectDateAndTime(LocalDate date, LocalTime startTime) throws DataAccessException {
+		if(currentReservation == null || currentReservation.getEmployee() == null || currentReservation.getTreatment() == null) {
+			throw new IllegalStateException("Patient, practitioner and treatment must be selected before choosing date and time");
+		}
+		
+		//Forretningsregel: dato kan ikke være i fortiden
+		if (date.isBefore(LocalDate.now())) {
+			throw new IllegalArgumentException("Date can't be in the past");
+		}
+		if (date.isEqual(LocalDate.now()) && startTime.isBefore(LocalTime.now())) {
+			throw new IllegalArgumentException("Selected time has already passed today");
+		}
+		
+		//Forretningsregel: skal ligge inden for klinikkens åbningstider (f.eks kl 08:00 - 17:00)
+		int durationMin = currentReservation.getTreatment().getDurationMin();
+		LocalTime endTime = startTime.plusMinutes(durationMin);
+		
+		LocalTime openingTime = LocalTime.of(8, 0);
+		LocalTime closingTime = LocalTime.of(17, 0);
+		
+		if (startTime.isBefore(openingTime) || endTime.isAfter(closingTime)) {
+			throw new IllegalArgumentException(
+					String.format("Treatment (kl. %s - %s) is outside of clinic's open hours (kl. 08:00 - 17:00)", startTime, endTime)
+				);
+		}
+		// Tjek i DB om behandleren er ledig på det valgt tidspunkt
+		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin);
+		if(available) {
+			currentReservation.setDate(date);
+			currentReservation.setStartTime(startTime);
+			return true;
+		}
+		return false; // Tidspunktet er optaget
+	}
+	
+	/**
+	 * TRIN 5: Bekræft og gem reservationen i SQL Server
+	 */
+	public boolean confirmReservation() throws DataAccessException {
+		if(currentReservation == null ||
+				currentReservation.getPatient() == null ||
+				currentReservation.getEmployee() == null ||
+				currentReservation.getTreatment() == null ||
+				currentReservation.getDate() == null ||
+				currentReservation.getStartTime() == null) {
+			throw new IllegalStateException("Reservation isn't filled correctly and can't be saved in the system");
+		}
+		
+		// Opdater status og gem i databasen via DAO
+		currentReservation.setStatus("Booket");
+		boolean success = reservationDAO.addReservation(currentReservation);
+		
+		if(success) {
+			//nulstil kladde efter successfuldt booking er gemt så systemet er klar til næste reservation
+			this.currentReservation = null;
+		}
+		return success;
+	}
+	
+	/**
+	 * Hent ingangværende kladde reservation(til visning i UI undervejs)
+	 */
+	public Reservation getCurrentReservation() {
+		return currentReservation;
+	}
+	
+	/**
+	 * Annuller kladde reservation(hvis patient eller medarbejder aflyser undervejs/før bekræftelse)
+	 */
+	public void cancelReservation() {
+		this.currentReservation = null;
+	}
+	
+	public List<Employee> getAllEmployees() throws DataAccessException {
+		return employeeController.getAllEmployees();
+	}
+	
+	public List<Treatment> getAllTreatments() throws DataAccessException {
+		return treatmentController.getAllTreatments();
+	}
+	
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin);
+	}
 }
