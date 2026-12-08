@@ -7,7 +7,8 @@
 	</classpathentry>
 	<classpathentry kind="src" path="footclinic_booking/src"/>
 	<classpathentry kind="src" path="test"/>
-	<classpathentry kind="lib" path="footclinic_booking/lib/mssql-jdbc-13.4.0.jre11.jar">
+	<classpathentry kind="src" path="lib"/>
+	<classpathentry kind="lib" path="lib/mssql-jdbc-13.4.0.jre11.jar">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
