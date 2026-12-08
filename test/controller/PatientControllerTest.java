@@ -51,4 +51,19 @@ public class PatientControllerTest {
 	pntCtrl.confirmPatient();
 	assertNotNull(pntCtrl.findPatientByPhone("21967910"));
 	}
+	
+	//Testing confirmPatient null
+	public void creatPatientNullValues()
+	{
+	//Creation of patient
+	Patient p = pntCtrl.createPatient();
+	
+	//Putting information onto patient
+	pntCtrl.enterPatientInfo(null, null, null, null, null, null, null);
+		
+	//Check to see if patient was filled in correctly
+	assertThrows(IllegalStateException.class, () -> {
+    	pntCtrl.confirmPatient();
+    }, "Expected IllegalStateException patient not filled in correctly. Contains null in certain values");
+	}
 }
