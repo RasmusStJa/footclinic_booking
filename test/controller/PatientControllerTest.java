@@ -53,6 +53,7 @@ public class PatientControllerTest {
 	}
 	
 	//Testing confirmPatient null
+	@Test
 	public void creatPatientNullValues()
 	{
 	//Creation of patient
@@ -65,5 +66,48 @@ public class PatientControllerTest {
 	assertThrows(IllegalStateException.class, () -> {
     	pntCtrl.confirmPatient();
     }, "Expected IllegalStateException patient not filled in correctly. Contains null in certain values");
+	}
+	
+	//Testing enterPatientinfo all null
+	@Test
+	public void enterPatientInfoNull()
+	{
+	//creation of patient
+	Patient p = pntCtrl.createPatient();
+	
+		
+	//Putting information onto patient
+	assertThrows(IllegalArgumentException.class, () -> {
+    pntCtrl.enterPatientInfo(null, null, null, null, null, null, null);
+	 }, "Expected IllegalArgumentException patient info cannot be set to null.");
+	}
+	
+	//Testing enterPatientInfo some null
+	@Test
+	public void enterPatientInfoSomeNull()
+	{
+		//Creation of patient
+		Patient p = pntCtrl.createPatient();
+		
+		//Changing info on patient
+		assertThrows(IllegalArgumentException.class, () -> {
+		pntCtrl.enterPatientInfo("Lars", "21967910", null, null, null, null, "Aalborg");
+    }, "Expected IllegalArgumentException patient info cannot be set to null.");
+	}
+	
+	//Testing enterPatientinfo valid
+	@Test
+	public void enterPatientInfoValid()
+	{
+	//creation of patient
+	Patient p = pntCtrl.createPatient();
+	//Creation of comparison patient
+	Patient comp = new Patient("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
+	"Højvangsvej 11", "1500", "Aalborg");
+		
+	//Putting information onto inital patient p
+	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
+	"Højvangsvej 11", "1500", "Aalborg");
+	assertEquals(p, comp, "Patients should match");
 	}
 }
