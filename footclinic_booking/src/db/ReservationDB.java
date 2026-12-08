@@ -56,7 +56,7 @@ public class ReservationDB implements ReservationDAO {
 			
 			stmt.setDate(1, Date.valueOf(reservation.getDate()));
 			stmt.setTime(2, Time.valueOf(reservation.getStartTime()));
-			stmt.setString(3, reservation.getStatus());
+			stmt.setString(3, reservation.getStatusString());
 			stmt.setInt(4, reservation.getPatient().getId());
 			stmt.setInt(5, reservation.getEmployee().getId());
 			stmt.setInt(6, reservation.getTreatment().getTreatmentId());
