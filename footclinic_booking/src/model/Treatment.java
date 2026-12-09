@@ -20,6 +20,10 @@ public class Treatment {
 		this(0, name, durationMin, price);
 	}
 	
+	// TOM STANDARDKONSTRUKTØR (VIGTIG FOR DB-LAGET)
+	public Treatment() {
+	}
+	
 	public Treatment(int treatmentId, String name, int durationMin, double price) {
 		setTreatmentId(treatmentId);
 		setName(name);

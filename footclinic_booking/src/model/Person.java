@@ -16,6 +16,9 @@ public abstract class Person {
 		public Person (String name, String phonenr, String email) {
 			this(0, name, phonenr, email);
 		}
+		
+		public Person () {
+		}
 
 		public int getId() {
 			return id;
