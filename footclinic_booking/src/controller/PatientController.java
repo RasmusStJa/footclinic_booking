@@ -54,5 +54,6 @@ String address, String zipcode, String city) {
 		patientDAO.addPatient(currentPatient);
 		this.currentPatient = null;
 		}
-	
 	}
+	
+	
