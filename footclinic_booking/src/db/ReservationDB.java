@@ -124,15 +124,19 @@ public class ReservationDB implements ReservationDAO {
 	@Override
 	public List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException {
 		List<Reservation> list = new ArrayList<>();
-		String sql = "SELECT r.reservation_id, r.date, r.start_time, r.status, " 
-					+ " e.employee_id, e.name AS employee_name, "
-					+	" t.treatment_id, t.name AS treatment_name, t.duration_min, t.price, "
-					+ " p.patient_id, p.name AS patient_name, p.phonenr "
+		String sql = "SELECT r.reservation_id, r.date, r.start_time, r.status, "
+					+ " e.employee_id, (pers_e.first_name + ' ' + pers_e.last_name) AS employee_name, "
+					+ " t.treatment_id, t.name AS treatment_name, t.duration_min, t.price, "
+					+ " p.patient_id, (pers_p.first_name + ' ' + pers_p.last_name) AS patient_name, pers_p.phone AS phonenr "
 					+ "FROM Reservation r WITH (NOLOCK) "
 					+ "JOIN Employee e ON r.employee_id = e.employee_id "
+					+ "JOIN Person pers_e ON e.employee_id = pers_e.person_id "
 					+ "JOIN Treatment t ON r.treatment_id = t.treatment_id "
 					+ "JOIN Patient p ON r.patient_id = p.patient_id "
-					+ "WHERE r.patient_id = ? AND r.date &gt;= ? AND r.status NOT IN ('CANCELLED', 'DELETED') "
+					+ "JOIN Person pers_p ON p.patient_id = pers_p.person_id "
+					+ "WHERE r.patient_id = ? "
+					+ " AND r.date >= ? "
+					+ " AND r.status NOT IN ('CANCELLED', 'DELETED', 'Aflyst') "
 					+ "ORDER BY r.date ASC, r.start_time ASC";
 		
 		try (Connection con = DBConnection.getInstance().getConnection();

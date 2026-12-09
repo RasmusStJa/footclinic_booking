@@ -5,7 +5,7 @@ import java.awt.*;
 
 public class MainUI extends JFrame {
 	private JTabbedPane tabbedPane;
-	private ReservationUI reservationUI;
+	private ReservationMainPanel reservationMainPanel;
 	
 	public MainUI() {
 			// Vinduesopsætning
@@ -21,8 +21,8 @@ public class MainUI extends JFrame {
 		tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 13));
 	
 		// 1. FANEBLAD: Reservationer (UC1 - Opret reservation)
-		reservationUI = new ReservationUI();
-		tabbedPane.addTab("📅 Booking & Reservation", reservationUI);
+		reservationMainPanel = new ReservationMainPanel();
+		tabbedPane.addTab("📅 Booking & Reservationer", reservationMainPanel);
 
 		// 2. FANEBLAD: Patientstyring (UC2 - Klar til PatientUI)
 		JPanel patientPanel = createPlaceholderPanel( "Patientstyring (UC2)", "Her integreres PatientUI til søgning, oprettelse og opdatering af patienter." );

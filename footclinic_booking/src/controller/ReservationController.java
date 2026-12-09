@@ -173,6 +173,10 @@ public class ReservationController {
 		return reservationDAO.getReservationsForDate(date);
 	}
 	
+	public List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException {
+		return reservationDAO.getUpcomingReservationsByPatient(patientId);
+	}
+	
 	public void selectReservationToUpdate(Reservation selectedReservation) {
 		this.currentReservation = selectedReservation;
 	}

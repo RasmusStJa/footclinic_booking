@@ -47,6 +47,13 @@ public class ReservationUI extends JPanel {
     private JButton btnConfirm;
     private JButton btnCancel;
 
+    public ReservationUI(ReservationController resCtrl) {
+    	this.resCtrl = resCtrl;
+    	initComponents();
+    	setupLayout();
+    	setupListeners();
+    }
+    
     public ReservationUI() {
         try {
             this.resCtrl = new ReservationController();
