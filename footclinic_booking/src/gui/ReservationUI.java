@@ -91,9 +91,9 @@ public class ReservationUI extends JPanel {
     	txtSummary.setFont(new Font("Monospaced", Font.PLAIN, 12));
     	txtSummary.setBackground(new Color(248, 249, 250));
     	txtSummary.setMargin(new Insets(10, 10, 10, 10));
-    	btnConfirm = new JButton("Bekræft &amp; Gem");
+    	btnConfirm = new JButton("Bekræft & Gem");
     	btnConfirm.setBackground(new Color(46, 125, 50));
-    	btnConfirm.setForeground(Color.WHITE);
+    	btnConfirm.setForeground(Color.BLACK);
     	btnConfirm.setFont(new Font("SansSerif", Font.BOLD, 12));
     	btnCancel = new JButton("Nulstil");
     	
@@ -367,7 +367,7 @@ public class ReservationUI extends JPanel {
     		}
     		sb.append("\n");
     	} else {
-    		sb.append("TIDSPUNKT:\\n• [Vælg ledig tid i kalenderen]\\n");
+    		sb.append("TIDSPUNKT:\n• [Vælg ledig tid i kalenderen]\n");
     	}
     	txtSummary.setText(sb.toString());
     }

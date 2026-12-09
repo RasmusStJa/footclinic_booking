@@ -179,7 +179,7 @@ public class DayCalendarPanel extends JPanel {
 					if (isCurrentlySelected) {
 						btnSlot.setText("✓ VALGT (" + slotTime + ")");
 						btnSlot.setBackground(new Color(25, 118, 210));
-						btnSlot.setForeground(Color.WHITE);
+						btnSlot.setForeground(Color.BLACK);
 						btnSlot.setFont(new Font("SansSerif", Font.BOLD, 11));
 						btnSlot.setBorder(BorderFactory.createLineBorder(new Color(13, 71, 161), 2));
 				} else if (isAvailable) {
