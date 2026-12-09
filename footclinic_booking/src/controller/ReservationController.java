@@ -161,10 +161,37 @@ public class ReservationController {
 	}
 	
 	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
-		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin);
+		int ignoreId = -1;
+		if (currentReservation != null && currentReservation.getReservationId() > 0) {
+			ignoreId = currentReservation.getReservationId();
+		}
+		
+		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin, ignoreId);
 	}
 	
 	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
 		return reservationDAO.getReservationsForDate(date);
+	}
+	
+	public void selectReservationToUpdate(Reservation selectedReservation) {
+		this.currentReservation = selectedReservation;
+	}
+	
+	public boolean confirmUpdateReservation() throws DataAccessException {
+		if (currentReservation == null || currentReservation.getReservationId() <= 0) {
+			return false;
+		}
+		
+		boolean available = isTimeAvailable(
+			currentReservation.getEmployee().getId(),
+			currentReservation.getDate(),
+			currentReservation.getStartTime(),
+			currentReservation.getTreatment().getDurationMin()
+		);
+		
+		if (available) {
+			return reservationDAO.updateReservation(currentReservation);
+		}
+		return false;
 	}
 }

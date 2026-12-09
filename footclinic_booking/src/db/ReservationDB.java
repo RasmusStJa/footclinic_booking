@@ -21,11 +21,16 @@ public class ReservationDB implements ReservationDAO {
 
 	@Override
 	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		return isTimeAvailable(employeeId, date, startTime, durationMin, -1);
+	}
+	
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin, int ignoreId) throws DataAccessException {
 		String sql = "SELECT COUNT(*) FROM Reservation r " +
 					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
 					"WHERE employee_id = ? " + 
 					"AND date = ? " +
-					"AND status != 'Annulleret' " +
+					"AND status NOT IN ('CANCELLED', 'DELETED') " +
+					"AND r.reservation_id != ? " +
 					"AND CAST(? AS TIME) < CAST(DATEADD(minute, t.duration_min, r.start_time) AS TIME) " +
 					"AND CAST(? AS TIME) > r.start_time";
 		
@@ -36,8 +41,9 @@ public class ReservationDB implements ReservationDAO {
 			
 			stmt.setInt(1, employeeId);
 			stmt.setDate(2, Date.valueOf(date));
-			stmt.setTime(3, Time.valueOf(startTime));
-			stmt.setTime(4, Time.valueOf(endTime));
+			stmt.setInt(3, ignoreId);
+			stmt.setTime(4, Time.valueOf(startTime));
+			stmt.setTime(5, Time.valueOf(endTime));
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
