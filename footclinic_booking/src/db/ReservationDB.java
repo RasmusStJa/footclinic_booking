@@ -1,4 +1,4 @@
-	package db;
+package db;
 
 import model.Employee;
 import model.Reservation;
@@ -78,7 +78,7 @@ public class ReservationDB implements ReservationDAO {
 	}
 
 	@Override
-	public List<Reservation>getReservationsForDate(LocalDate date) throws DataAccessException {
+	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
 		List<Reservation>list = new ArrayList<>();
 		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, r.status, t.name, t.duration_min "
 					+ "FROM Reservation r WITH (NOLOCK) "
