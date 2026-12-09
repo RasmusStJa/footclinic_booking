@@ -22,6 +22,9 @@ public class Patient extends Person {
 		this.zipcode = zipcode;
 		this.city = city;
 	}
+	
+	public Patient() {
+	}
 
 	public String getCpr() {
 		return cpr;

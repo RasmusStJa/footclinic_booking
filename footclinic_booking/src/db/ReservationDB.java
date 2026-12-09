@@ -1,6 +1,7 @@
 package db;
 
 import model.Employee;
+import model.Patient;
 import model.Reservation;
 import model.Treatment;
 
@@ -112,5 +113,91 @@ public class ReservationDB implements ReservationDAO {
 			throw new DataAccessException("Fejl ved hentning af dagsreservationer for dato: " + date, e);
 		}
 		return list;
+	}
+
+	@Override
+	public List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException {
+		List<Reservation> list = new ArrayList<>();
+		String sql = "SELECT r.reservation_id, r.date, r.start_time, r.status, " 
+					+ " e.employee_id, e.name AS employee_name, "
+					+	" t.treatment_id, t.name AS treatment_name, t.duration_min, t.price, "
+					+ " p.patient_id, p.name AS patient_name, p.phonenr "
+					+ "FROM Reservation r WITH (NOLOCK) "
+					+ "JOIN Employee e ON r.employee_id = e.employee_id "
+					+ "JOIN Treatment t ON r.treatment_id = t.treatment_id "
+					+ "JOIN Patient p ON r.patient_id = p.patient_id "
+					+ "WHERE r.patient_id = ? AND r.date &gt;= ? AND r.status NOT IN ('CANCELLED', 'DELETED') "
+					+ "ORDER BY r.date ASC, r.start_time ASC";
+		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(sql)) {
+			
+			stmt.setInt(1, patientId);
+			stmt.setDate(2, Date.valueOf(LocalDate.now()));
+			
+			try (ResultSet rs = stmt.executeQuery()) {
+				while (rs.next()) {
+					Reservation r = new Reservation();
+					r.setReservationId(rs.getInt("reservation_id"));
+					
+					if (rs.getDate("date") != null) {
+						r.setDate(rs.getDate("date").toLocalDate());
+					}
+					if (rs.getTime("start_time") != null) {
+						r.setStartTime(rs.getTime("start_time").toLocalTime());
+					}
+					r.setStatus(rs.getString("status"));
+					
+					Patient p = new Patient();
+					p.setId(rs.getInt("patient_id"));
+					p.setName(rs.getString("patient_name"));
+					p.setPhonenr(rs.getString("phonenr"));
+					r.setPatient(p);
+					
+					Employee e = new Employee();
+					e.setId(rs.getInt("employee_id"));
+					e.setName(rs.getString("employee_name"));
+					r.setEmployee(e);
+					
+					Treatment t = new Treatment();
+					t.setTreatmentId(rs.getInt("treatment_id"));
+					t.setName(rs.getString("treatment_name"));
+					t.setDurationMin(rs.getInt("duration_min"));
+					t.setPrice(rs.getDouble("price")); r.setTreatment(t);
+					
+					list.add(r);
+				}
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Error loading upcoming reservations for patient ID: " + patientId, e);
+		}
+		return list;
+	}
+
+	@Override
+	public boolean updateReservation(Reservation reservation) throws DataAccessException {
+		if (reservation == null || reservation.getReservationId() <= 0) {
+			throw new DataAccessException("Kunne ikke opdatere: Ugyldigt reservationsobjekt eller ugyldigt ID.", null);
+		}
+		String sql = "UPDATE Reservation "
+					+ "SET date = ?, start_time = ?, status = ?, patient_id = ?, employee_id = ?, treatment_id = ? "
+					+ "WHERE reservation_id = ?";
+		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement stmt = con.prepareStatement(sql)) {
+			
+			stmt.setDate(1, Date.valueOf(reservation.getDate()));
+			stmt.setTime(2, Time.valueOf(reservation.getStartTime()));
+			stmt.setString(3, reservation.getStatusString());
+			stmt.setInt(4, reservation.getPatient().getId());
+			stmt.setInt(5, reservation.getEmployee().getId());
+			stmt.setInt(6, reservation.getTreatment().getTreatmentId());
+			stmt.setInt(7, reservation.getReservationId());
+			
+			int rowsUpdated = stmt.executeUpdate();
+			return rowsUpdated > 0;
+		} catch (SQLException e) {
+			throw new DataAccessException("Error updating reservation(ID: " + reservation.getReservationId() + ") i SQL Server databasen", e);
+		}
 	}
 }
