@@ -73,6 +73,7 @@ public class ReservationUI extends JPanel {
     	// Dagskalender-panel med callback
     	dayCalendarPanel = new DayCalendarPanel(resCtrl, () -> {
     		Reservation draft = resCtrl.getCurrentReservation();
+    		updateSummary();
     		if (draft != null) {
     			if (draft.getEmployee() != null) {
     				comboEmployee.setSelectedItem(draft.getEmployee());
@@ -358,13 +359,15 @@ public class ReservationUI extends JPanel {
     	// 4\. Tidspunkt (Dato, Starttid og Sluttid)
     	if (r.getDate() != null && r.getStartTime() != null) {
     		sb.append("TIDSPUNKT:\n");
-    		sb.append("• Dato: ").append(r.getDate()).append("\n"); sb.append("• Tid: ").append(r.getStartTime());
-    		if (r.getTreatment() != null) {
-    			LocalTime endTime = r.getStartTime().plusMinutes(r.getTreatment().getDurationMin()); sb.append(" - ").append(endTime);
+    		sb.append("• Dato: ").append(r.getDate()).append("\n");
+    		sb.append("• Tid: ").append(r.getStartTime());
+    		if (r.getTreatment() != null && r.getTreatment().getDurationMin() > 0) {
+    			LocalTime endTime = r.getStartTime().plusMinutes(r.getTreatment().getDurationMin());
+    			sb.append(" - ").append(endTime);
     		}
-    	sb.append("\n");
+    		sb.append("\n");
     	} else {
-    		sb.append("TIDSPUNKT:\n• [Vælg ledig tid i kalenderen]\n");
+    		sb.append("TIDSPUNKT:\\n• [Vælg ledig tid i kalenderen]\\n");
     	}
     	txtSummary.setText(sb.toString());
     }

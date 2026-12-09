@@ -52,7 +52,7 @@ public class MainUI extends JFrame {
 		gbc.gridy = 1;
 		JLabel lblDesc = new JLabel(description);
 		lblDesc.setFont(new Font("SansSerif", Font.ITALIC, 14));
-		lblDesc.setForeground(Color.GRAY); pnl.add(lblDesc, 	gbc); return pnl;
+		lblDesc.setForeground(Color.GRAY); pnl.add(lblDesc, gbc); return pnl;
 	}
 
 	public static void main(String[] args) {

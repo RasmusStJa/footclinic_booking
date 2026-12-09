@@ -156,7 +156,7 @@ public class ReservationControllerTest {
         LocalTime validTime = LocalTime.of(10, 0);
         
         assertThrows(IllegalArgumentException.class, () -> {
-        	resCtrl.selectDateAndTime(currentDate, invalidTime);
+        	resCtrl.selectDateAndTime(currentDate, validTime);
         }, "Expected IllegalArgumentException booking date is null");
 	}
 	
