@@ -16,6 +16,12 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+// LGoodDatePicker
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
+import com.github.lgooddatepicker.optionalusertools.DateChangeListener;
+import com.github.lgooddatepicker.zinternaltools.DateChangeEvent;
+
 /**
  * Brugerflade til Opret Reservation (UC1).
  * Anvender GridBagLayout.
@@ -31,7 +37,7 @@ public class ReservationUI extends JPanel {
 
     private JComboBox<Employee> comboEmployee;
     private JComboBox<Treatment> comboTreatment;
-    private JTextField txtDate;
+    private DatePicker datePicker;
     private JComboBox<String> comboTime;
 
     private DayCalendarPanel dayCalendarPanel;
@@ -65,7 +71,11 @@ public class ReservationUI extends JPanel {
     	comboTreatment = new JComboBox<>();
 
     	// Trin 4: Dato (Dagens dato som standard)
-    	txtDate = new JTextField(LocalDate.now().toString(), 10);
+    	DatePickerSettings dateSettings = new DatePickerSettings();
+    	dateSettings.setFormatForDatesCommonEra("yyyy-MM-dd");
+    	datePicker = new DatePicker(dateSettings);
+    	dateSettings.setVetoPolicy(date -> !date.isBefore(LocalDate.now()));
+    	datePicker.setDateToToday();
     	
     	// NOTE: comboTime er midlertidigt udkommenteret indtil kalenderen er 100% testet
     	// comboTime = new JComboBox<>(new String[]{"08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30"});
@@ -158,7 +168,9 @@ public class ReservationUI extends JPanel {
     	gbc.gridy = y++;
     	pnlForm.add(new JLabel("Dato (ÅÅÅÅ-MM-DD):"), gbc);
     	gbc.gridy = y++;
-    	pnlForm.add(txtDate, gbc);
+    	pnlForm.add(new JLabel ("Vælg Dato:"), gbc);
+    	gbc.gridy = y++;
+    	pnlForm.add(datePicker, gbc);
     	
     	// MIDLERTIDIGT SKJULT: comboTime-feltet er skjult i UI'et for nu
     	/* gbc.gridy = y++;
@@ -282,12 +294,20 @@ public class ReservationUI extends JPanel {
     		}
     	});
 
-    	// Dato-lyttere: Genopfrisk kalender når datoen skiftes
-    	txtDate.addActionListener(e -> refreshCalendar());
-    	txtDate.addFocusListener(new java.awt.event.FocusAdapter() {
-    		@Override public void focusLost(java.awt.event.FocusEvent e) {
-    			refreshCalendar();
+    	// Lytter på LGoodDatePicker: Genopfrisk kalenderen øjeblikkeligt ved datoklik
+    	datePicker.addDateChangeListener(event -> {
+    		LocalDate newDate = event.getNewDate();
+    		if (newDate != null) {
+    			try {
+    				if (resCtrl.getCurrentReservation() != null && resCtrl.getCurrentReservation().getStartTime() != null) {
+    					resCtrl.selectDateAndTime(newDate, resCtrl.getCurrentReservation().getStartTime());
+    				}
+    			} catch (DataAccessException ex) {
+    				showError(ex.getMessage());
+    			}
+    			updateSummary();
     		}
+    		refreshCalendar();
     	});
 
     	// MIDLERTIDIGT UDPRØVET: comboTime listener udkommenteret
@@ -374,7 +394,7 @@ public class ReservationUI extends JPanel {
     
     private void refreshCalendar() {
     	try {
-    		LocalDate selectedDate = LocalDate.parse(txtDate.getText().trim());
+    		LocalDate selectedDate = datePicker.getDate();
     		Treatment selectedTreatment = (Treatment) comboTreatment.getSelectedItem();
     		Employee selectedEmp = (Employee) comboEmployee.getSelectedItem();
     		List<Employee> employeesToDisplay = new ArrayList<>();
@@ -403,7 +423,7 @@ public class ReservationUI extends JPanel {
     	txtPhone.setText("");
     	lblPatientInfo.setText("Ingen patient valgt");
     	lblPatientInfo.setForeground(new Color(100, 100, 100));
-    	txtDate.setText(LocalDate.now().toString());
+    	datePicker.setDateToToday();
     	updateSummary();
     	refreshCalendar(); }
 
