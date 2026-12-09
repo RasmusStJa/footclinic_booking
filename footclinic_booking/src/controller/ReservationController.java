@@ -128,7 +128,7 @@ public class ReservationController {
 		}
 		
 		// Opdater status og gem i databasen via DAO
-		currentReservation.setStatus("Booket");
+		currentReservation.setStatus("CONFIRMED");
 		boolean success = reservationDAO.addReservation(currentReservation);
 		
 		if(success) {
@@ -162,5 +162,9 @@ public class ReservationController {
 	
 	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
 		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin);
+	}
+	
+	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
+		return reservationDAO.getReservationsForDate(date);
 	}
 }

@@ -1,6 +1,9 @@
-package db;
+	package db;
 
+import model.Employee;
 import model.Reservation;
+import model.Treatment;
+
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -75,32 +78,38 @@ public class ReservationDB implements ReservationDAO {
 	}
 
 	@Override
-	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
-		List<Reservation> list = new ArrayList<>();
-		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, t.duration_min "
-					+ "FROM reservation r "
-					+ "JOIN Treatement t ON r.treatment_id = t.treatment_id "
-					+ "WHERE r.date = ? AND r.status != 'Annulleret'";
-		
+	public List<Reservation>getReservationsForDate(LocalDate date) throws DataAccessException {
+		List<Reservation>list = new ArrayList<>();
+		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, r.status, t.name, t.duration_min "
+					+ "FROM Reservation r WITH (NOLOCK) "
+					+ "JOIN Treatment t ON r.treatment_id = t.treatment_id "
+					+ "WHERE r.date = ? AND r.status NOT IN ('CANCELLED', 'DELETED')";
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement stmt = con.prepareStatement(sql)) {
-			
 			stmt.setDate(1, Date.valueOf(date));
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				while (rs.next()) {
 					Reservation r = new Reservation();
-					r.setStartTime(rs.getTime("start_time").toLocalTime());
-					
-					r.getEmployee().setId(rs.getInt("employee_id"));
-					
-					r.getTreatment().setDurationMin(rs.getInt("duration_min"));
-					
+//					System.out.println("DEBUG DB -> ResID: " + rs.getInt("reservation_id") + " | Start: " + rs.getTime("start_time") + " | EmpID: " + rs.getInt("employee_id") + " | Varighed: " + rs.getInt("duration_min") + " min");
+					if (rs.getTime("start_time") != null) {
+						r.setStartTime(rs.getTime("start_time").toLocalTime());
+					} r.setStatus(rs.getString("status"));
+
+					Employee e = new Employee();
+					e.setId(rs.getInt("employee_id"));
+					r.setEmployee(e);
+
+					Treatment t = new Treatment();
+					t.setName(rs.getString("name"));
+					t.setDurationMin(rs.getInt("duration_min"));
+					r.setTreatment(t);
+
 					list.add(r);
 				}
 			}
 		} catch (SQLException e) {
-			throw new DataAccessException("Error fetching reservations", e);
+			throw new DataAccessException("Fejl ved hentning af dagsreservationer for dato: " + date, e);
 		}
 		return list;
 	}
