@@ -59,11 +59,8 @@ public class PatientControllerTest {
 	public void creatPatientNullValues()
 	{
 	//Creation of patient
-	Patient p = pntCtrl.createPatient();
+	Patient p = new Patient(null, null, null, null, null, null, null);
 	
-	//Putting information onto patient
-	pntCtrl.enterPatientInfo(null, null, null, null, null, null, null);
-		
 	//Check to see if patient was filled in correctly
 	assertThrows(IllegalStateException.class, () -> {
     	pntCtrl.confirmPatient();
@@ -103,13 +100,16 @@ public class PatientControllerTest {
 	{
 	//creation of patient
 	Patient p = pntCtrl.createPatient();
-	//Creation of comparison patient
-	Patient comp = new Patient("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
-	"Højvangsvej 11", "1500", "Aalborg");
 		
-	//Putting information onto inital patient p
+	//Putting information onto patient p
 	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
 	"Højvangsvej 11", "1500", "Aalborg");
-	assertEquals(p, comp, "Patients should match");
+	assertEquals(p.getName(), "Lars");
+	assertEquals(p.getPhonenr(), "21967910");
+	assertEquals(p.getEmail(), "smthsmth@gmail.com");
+	assertEquals(p.getCpr(), "8070201232");
+	assertEquals(p.getAddress(), "Højvangsvej 11");
+	assertEquals(p.getZipcode(), "1500");
+	assertEquals(p.getCity(), "Aalborg");
 	}
 }

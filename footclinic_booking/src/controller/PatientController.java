@@ -31,12 +31,12 @@ public class PatientController {
 	
 	public Patient createPatient()
 	{
-		return currentPatient = new Patient(null, null, null, null, null, null, null);
+		return currentPatient = new Patient();
 	}
 	
 	public void enterPatientInfo(String name, String phonenr, String email, String cpr,
 String address, String zipcode, String city) {
-		if(Stream.of(name, phonenr, email, cpr, address, zipcode, city).anyMatch(null))
+		if(Stream.of(name, phonenr, email, cpr, address, zipcode, city).anyMatch(value -> value == null))
 		{
 			throw new IllegalArgumentException("Patient information must not be null");
 		}
@@ -68,5 +68,7 @@ String address, String zipcode, String city) {
 	{
 		return currentPatient;
 	}
+	
+}
 	
 	
