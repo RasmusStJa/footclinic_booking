@@ -3,12 +3,15 @@ package gui;
 import javax.swing.*;
 import controller.PatientController;
 import db.DataAccessException;
+import model.Patient;
+
 import java.awt.*;
 
 public class PatientUI extends JPanel {
 
 	private PatientController controller;
 
+	private JTextField txtSearchPhone;
 	private JTextField txtName;
 	private JTextField txtPhone;
 	private JTextField txtEmail;
@@ -16,6 +19,8 @@ public class PatientUI extends JPanel {
 	private JTextField txtAddress;
 	private JTextField txtZipcode;
 	private JTextField txtCity;
+	private JLabel lblMode;
+	private JButton btnSearch;
 	private JButton btnSave;
 	private JButton btnCancel;
 
@@ -34,10 +39,16 @@ public class PatientUI extends JPanel {
 		setLayout(new BorderLayout(0, 15));
 		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-
-		JLabel lblTitle = new JLabel("Opret patient");
-		lblTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
-		add(lblTitle, BorderLayout.NORTH);
+		JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+		searchPanel.add(new JLabel("Søg patient (telefonnr.):"));
+		txtSearchPhone = new JTextField(12);
+		searchPanel.add(txtSearchPhone);
+		btnSearch = new JButton("Find patient");
+		searchPanel.add(btnSearch);
+		lblMode = new JLabel("Ny patient");
+		lblMode.setFont(new Font("SansSerif", Font.BOLD, 14));
+		searchPanel.add(lblMode);
+		add(searchPanel, BorderLayout.NORTH);
 
 		
 		JPanel formPanel = new JPanel(new GridLayout(0, 2, 10, 10));
@@ -75,7 +86,7 @@ public class PatientUI extends JPanel {
 		center.add(formPanel);
 		add(center, BorderLayout.CENTER);
 
-		
+	
 		JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
 		btnSave = new JButton("Opret patient");
 		buttonPanel.add(btnSave);
@@ -84,11 +95,43 @@ public class PatientUI extends JPanel {
 		add(buttonPanel, BorderLayout.SOUTH);
 
 		
+		btnSearch.addActionListener(e -> findPatient());
+		txtSearchPhone.addActionListener(e -> findPatient());
 		btnSave.addActionListener(e -> createPatient());
 		btnCancel.addActionListener(e -> clearForm());
 	}
 
-	
+
+	private void findPatient() {
+		String phone = txtSearchPhone.getText().trim();
+		if (phone.isEmpty()) {
+			showError("Indtast et telefonnummer at søge på.");
+			return;
+		}
+
+		try {
+			Patient p = getController().findPatientByPhone(phone);
+			if (p == null) {
+				showError("Ingen patient fundet med telefonnummer " + phone + ".");
+				return;
+			}
+
+			txtName.setText(p.getName());
+			txtPhone.setText(p.getPhonenr());
+			txtEmail.setText(p.getEmail());
+			txtCpr.setText(p.getCpr());
+			txtAddress.setText(p.getAddress());
+			txtZipcode.setText(p.getZipcode());
+			txtCity.setText(p.getCity());
+
+			setFieldsEditable(false);
+			btnSave.setEnabled(false);
+			lblMode.setText("Viser patient: " + p.getName());
+		} catch (Exception ex) {
+			showError("Der skete en fejl: " + ex.getMessage());
+		}
+	}
+
 	private void createPatient() {
 		String name = txtName.getText().trim();
 		String phone = txtPhone.getText().trim();
@@ -142,7 +185,18 @@ public class PatientUI extends JPanel {
 		return null;
 	}
 
+	private void setFieldsEditable(boolean editable) {
+		txtName.setEditable(editable);
+		txtPhone.setEditable(editable);
+		txtEmail.setEditable(editable);
+		txtCpr.setEditable(editable);
+		txtAddress.setEditable(editable);
+		txtZipcode.setEditable(editable);
+		txtCity.setEditable(editable);
+	}
+
 	private void clearForm() {
+		txtSearchPhone.setText("");
 		txtName.setText("");
 		txtPhone.setText("");
 		txtEmail.setText("");
@@ -150,6 +204,9 @@ public class PatientUI extends JPanel {
 		txtAddress.setText("");
 		txtZipcode.setText("");
 		txtCity.setText("");
+		setFieldsEditable(true);
+		btnSave.setEnabled(true);
+		lblMode.setText("Ny patient");
 	}
 
 	private void showError(String message) {
