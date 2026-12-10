@@ -97,9 +97,6 @@ public class PatientDB implements PatientDAO {
 //				                p.setId(newId);
 //				}
 				}
-			
-			
-			
 		}	
 		 catch (SQLException ex) {
 			throw new DataAccessException("Kunne ikke oprette patient", ex);
