@@ -28,9 +28,14 @@ public class JournalEntry {
 	public Reservation getReservation() { return reservation; 						}
 	public Treatment getTreatment()		{ return getReservation().getTreatment(); 	}
 	
-	public void setReservation(Reservation r) 	{ this.reservation = r;					}
+	public void setReservation(Reservation r) {
+		if (getDate() == getReservation().getDate()) {
+			setDate(r.getDate());
+		}
+		this.reservation = r;
+	}
 	public void setNotes(String notes)			{ this.notes = notes;					}
-	private void setEntryNum(int entryNum) 		{ this.entryNum = entryNum; 			}
+	public void setEntryNum(int entryNum) 		{ this.entryNum = entryNum; 			}
 	public void setDate(Date date)				{ setDate(date.toLocalDate());			}
 	public void setDate(String date) 			{ setDate(LocalDate.parse(date));		}
 	public void setDate(LocalDate date) 		{ this.date = date; 					}
