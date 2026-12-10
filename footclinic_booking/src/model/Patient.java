@@ -69,4 +69,13 @@ public class Patient extends Person {
 		setZipcode(zipcode);
 		setCity(city);
 	}
+	
+	public String seperateName(String name)
+	{
+		String[] arr = name.split(" ");
+		String firstName = arr[0];
+		String lastName = arr[0];
+	
+		return "a";
+	}
 }
