@@ -57,6 +57,11 @@ public class JournalDB implements JournalDAO{
 		try (Connection con = DBConnection.getInstance().getConnection();
 			PreparedStatement ps = con.prepareStatement(INSERT_JOURNAL, Statement.RETURN_GENERATED_KEYS)) {
 			
+			ResultSet keys = ps.getGeneratedKeys();
+			if (keys.next()) {
+				j.setEntryNum(keys.getInt(1));
+			}
+			
 			ps.setInt(1, 	j.getId());
 			ps.setDate(2, 	Date.valueOf(j.getDate()));
 			ps.setString(3, j.getNotes());

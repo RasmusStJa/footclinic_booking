@@ -21,11 +21,16 @@ public class ReservationDB implements ReservationDAO {
 
 	@Override
 	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
+		return isTimeAvailable(employeeId, date, startTime, durationMin, -1);
+	}
+	
+	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin, int ignoreId) throws DataAccessException {
 		String sql = "SELECT COUNT(*) FROM Reservation r " +
 					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
 					"WHERE employee_id = ? " + 
 					"AND date = ? " +
-					"AND status != 'Annulleret' " +
+					"AND status NOT IN ('CANCELLED', 'DELETED') " +
+					"AND r.reservation_id != ? " +
 					"AND CAST(? AS TIME) < CAST(DATEADD(minute, t.duration_min, r.start_time) AS TIME) " +
 					"AND CAST(? AS TIME) > r.start_time";
 		
@@ -36,8 +41,9 @@ public class ReservationDB implements ReservationDAO {
 			
 			stmt.setInt(1, employeeId);
 			stmt.setDate(2, Date.valueOf(date));
-			stmt.setTime(3, Time.valueOf(startTime));
-			stmt.setTime(4, Time.valueOf(endTime));
+			stmt.setInt(3, ignoreId);
+			stmt.setTime(4, Time.valueOf(startTime));
+			stmt.setTime(5, Time.valueOf(endTime));
 			
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
@@ -93,6 +99,7 @@ public class ReservationDB implements ReservationDAO {
 				while (rs.next()) {
 					Reservation r = new Reservation();
 //					System.out.println("DEBUG DB -> ResID: " + rs.getInt("reservation_id") + " | Start: " + rs.getTime("start_time") + " | EmpID: " + rs.getInt("employee_id") + " | Varighed: " + rs.getInt("duration_min") + " min");
+					r.setReservationId(rs.getInt("reservation_id"));
 					if (rs.getTime("start_time") != null) {
 						r.setStartTime(rs.getTime("start_time").toLocalTime());
 					} r.setStatus(rs.getString("status"));
@@ -118,15 +125,19 @@ public class ReservationDB implements ReservationDAO {
 	@Override
 	public List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException {
 		List<Reservation> list = new ArrayList<>();
-		String sql = "SELECT r.reservation_id, r.date, r.start_time, r.status, " 
-					+ " e.employee_id, e.name AS employee_name, "
-					+	" t.treatment_id, t.name AS treatment_name, t.duration_min, t.price, "
-					+ " p.patient_id, p.name AS patient_name, p.phonenr "
+		String sql = "SELECT r.reservation_id, r.date, r.start_time, r.status, "
+					+ " e.employee_id, (pers_e.first_name + ' ' + pers_e.last_name) AS employee_name, "
+					+ " t.treatment_id, t.name AS treatment_name, t.duration_min, t.price, "
+					+ " p.patient_id, (pers_p.first_name + ' ' + pers_p.last_name) AS patient_name, pers_p.phone AS phonenr "
 					+ "FROM Reservation r WITH (NOLOCK) "
 					+ "JOIN Employee e ON r.employee_id = e.employee_id "
+					+ "JOIN Person pers_e ON e.employee_id = pers_e.person_id "
 					+ "JOIN Treatment t ON r.treatment_id = t.treatment_id "
 					+ "JOIN Patient p ON r.patient_id = p.patient_id "
-					+ "WHERE r.patient_id = ? AND r.date &gt;= ? AND r.status NOT IN ('CANCELLED', 'DELETED') "
+					+ "JOIN Person pers_p ON p.patient_id = pers_p.person_id "
+					+ "WHERE r.patient_id = ? "
+					+ " AND r.date >= ? "
+					+ " AND r.status NOT IN ('CANCELLED', 'DELETED', 'Aflyst') "
 					+ "ORDER BY r.date ASC, r.start_time ASC";
 		
 		try (Connection con = DBConnection.getInstance().getConnection();
