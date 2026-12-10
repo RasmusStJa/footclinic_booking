@@ -8,7 +8,6 @@ import java.awt.*;
 
 public class MainUI extends JFrame {
 	private JTabbedPane tabbedPane;
-	private ReservationUI reservationUI;
 	private PatientUI patientUI;
 	private ReservationMainPanel reservationMainPanel;
 	
