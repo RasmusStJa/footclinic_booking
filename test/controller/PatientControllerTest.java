@@ -36,7 +36,7 @@ public class PatientControllerTest {
 	assertNotNull(p, "Patient has to be created succesfully");
 	
 	//patient into is added and checked if set / not null
-	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
+	pntCtrl.enterPatientInfo("Lars Larsen", "21967910", "smthsmth@gmail.com", "8070201232",
 	"Højvangsvej 11", "1500", "Aalborg");
 	assertNotNull(p.getName(), "Name must be filled in");
 	assertNotNull(p.getPhonenr(), "Phonenr must be filled in");
@@ -103,13 +103,13 @@ public class PatientControllerTest {
 		
 	//Putting information onto patient p
 	pntCtrl.enterPatientInfo("Lars", "21967910", "smthsmth@gmail.com", "8070201232",
-	"Højvangsvej 11", "1500", "Aalborg");
+	"Højvangsvej 11", "1500", "Aarhus");
 	assertEquals(p.getName(), "Lars");
 	assertEquals(p.getPhonenr(), "21967910");
 	assertEquals(p.getEmail(), "smthsmth@gmail.com");
 	assertEquals(p.getCpr(), "8070201232");
 	assertEquals(p.getAddress(), "Højvangsvej 11");
 	assertEquals(p.getZipcode(), "1500");
-	assertEquals(p.getCity(), "Aalborg");
+	assertEquals(p.getCity(), "Aarhus");
 	}
 }
