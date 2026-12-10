@@ -54,7 +54,7 @@ public class PatientDB implements PatientDAO {
 	@Override
 	public void addPatient(Patient p) throws DataAccessException {
 		String sql = "INSERT INTO Patient (name, phonenr, email, cpr, address, zipcode, city) VALUES (?, ?, ?, ?, ?, ?, ?)";
-		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			ps.setString(1, p.getName());
 			ps.setString(2, p.getPhonenr());
 			ps.setString(3, p.getEmail());
@@ -73,10 +73,6 @@ public class PatientDB implements PatientDAO {
 		}
 	}
 		
-	private Connection con() {
-		// TODO Auto-generated method stub
-		return null;
-}
 
 	@Override
 	public List<Patient> getAllPatients() throws DataAccessException {
