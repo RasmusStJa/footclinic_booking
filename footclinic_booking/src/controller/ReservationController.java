@@ -104,8 +104,11 @@ public class ReservationController {
 					String.format("Treatment (kl. %s - %s) is outside of clinic's open hours (kl. 08:00 - 17:00)", startTime, endTime)
 				);
 		}
+		
+		int ignoreId =(currentReservation.getReservationId() > 0) ? currentReservation.getReservationId() : -1;
+		
 		// Tjek i DB om behandleren er ledig på det valgt tidspunkt
-		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin);
+		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin, ignoreId);
 		if(available) {
 			currentReservation.setDate(date);
 			currentReservation.setStartTime(startTime);
@@ -161,10 +164,41 @@ public class ReservationController {
 	}
 	
 	public boolean isTimeAvailable(int employeeId, LocalDate date, LocalTime startTime, int durationMin) throws DataAccessException {
-		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin);
+		int ignoreId = -1;
+		if (currentReservation != null && currentReservation.getReservationId() > 0) {
+			ignoreId = currentReservation.getReservationId();
+		}
+		
+		return reservationDAO.isTimeAvailable(employeeId, date, startTime, durationMin, ignoreId);
 	}
 	
 	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
 		return reservationDAO.getReservationsForDate(date);
+	}
+	
+	public List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException {
+		return reservationDAO.getUpcomingReservationsByPatient(patientId);
+	}
+	
+	public void selectReservationToUpdate(Reservation selectedReservation) {
+		this.currentReservation = selectedReservation;
+	}
+	
+	public boolean confirmUpdateReservation() throws DataAccessException {
+		if (currentReservation == null || currentReservation.getReservationId() <= 0) {
+			return false;
+		}
+		
+		boolean available = isTimeAvailable(
+			currentReservation.getEmployee().getId(),
+			currentReservation.getDate(),
+			currentReservation.getStartTime(),
+			currentReservation.getTreatment().getDurationMin()
+		);
+		
+		if (available) {
+			return reservationDAO.updateReservation(currentReservation);
+		}
+		return false;
 	}
 }
