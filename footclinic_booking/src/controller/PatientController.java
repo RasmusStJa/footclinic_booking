@@ -4,6 +4,9 @@ import model.Patient;
 import model.Reservation;
 import db.PatientDAO;
 import db.PatientDB;
+
+import java.util.List;
+
 import db.DataAccessException;
 
 public class PatientController {
@@ -34,6 +37,10 @@ public class PatientController {
 	public void enterPatientInfo(String name, String phonenr, String email, String cpr,
 String address, String zipcode, String city) {
 		currentPatient.setInfo(name, phonenr, email, cpr, address, zipcode, city);
+	}
+	
+	public List<Patient> getAllPatients() throws DataAccessException {
+		return patientDAO.getAllPatients();
 	}
 
 	
