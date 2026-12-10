@@ -1,14 +1,18 @@
 package gui;
 
 import javax.swing.*;
+
+import db.DataAccessException;
+
 import java.awt.*;
 
 public class MainUI extends JFrame {
 	private JTabbedPane tabbedPane;
 	private ReservationUI reservationUI;
+	private PatientUI patientUI;
 	private JournalUI journalUI;
 	
-	public MainUI() {
+	public MainUI() throws DataAccessException {
 			// Vinduesopsætning
 			setTitle("Skønne Fødder - Kliniksystem");
 			setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -17,7 +21,7 @@ public class MainUI extends JFrame {
 			initComponents();
 	}
 
-	private void initComponents() {
+	private void initComponents() throws DataAccessException {
 		tabbedPane = new JTabbedPane();
 		tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 13));
 	
@@ -26,8 +30,8 @@ public class MainUI extends JFrame {
 		tabbedPane.addTab("📅 Booking & Reservation", reservationUI);
 
 		// 2. FANEBLAD: Patientstyring (UC2 - Klar til PatientUI)
-		JPanel patientPanel = createPlaceholderPanel( "Patientstyring (UC2)", "Her integreres PatientUI til søgning, oprettelse og opdatering af patienter." );
-		tabbedPane.addTab("👤 Patienter", patientPanel);
+		patientUI = new PatientUI();
+		tabbedPane.addTab("👤 Patienter", patientUI);
 
 		// 3. FANEBLAD: Journaler (UC3 - Journalnotater)
 		journalUI = new JournalUI();//createPlaceholderPanel( "Journalstyring (UC3)", "Her integreres JournalUI til historik, behandlingsoversigt og notater." );
@@ -63,7 +67,13 @@ public class MainUI extends JFrame {
 		} catch (Exception ignored) {} 
 		// Kør GUI på Event Dispatch Thread
 		SwingUtilities.invokeLater(() -> {
-			MainUI mainFrame = new MainUI();
+			MainUI mainFrame = null;
+			try {
+				mainFrame = new MainUI();
+			} catch (DataAccessException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 			mainFrame.setVisible(true);
 		});
 	}

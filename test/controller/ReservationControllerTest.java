@@ -113,6 +113,54 @@ public class ReservationControllerTest {
 	}
 	
 	@Test
+	@DisplayName("Validation: failure with booking when time already passed")
+	public void testSelectTimeInPast() throws DataAccessException {
+		// Opretter info for trin 1-3
+		resCtrl.findPatient("20112233");
+        resCtrl.selectEmployee(6);
+        resCtrl.selectTreatment("Almindelig fodbehandling");
+        
+        LocalDate currentDate = LocalDate.now();
+        LocalTime invalidTime = LocalTime.now().minusHours(5);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+        	resCtrl.selectDateAndTime(currentDate, invalidTime);
+        }, "Expected IllegalArgumentException booking time already passed");
+	}
+	
+	@Test
+	@DisplayName("Validation: failure with booking when time is null")
+	public void testSelectTimeNull() throws DataAccessException {
+		// Opretter info for trin 1-3
+		resCtrl.findPatient("20112233");
+        resCtrl.selectEmployee(6);
+        resCtrl.selectTreatment("Almindelig fodbehandling");
+        
+        LocalDate currentDate = LocalDate.now();
+        LocalTime invalidTime = null;
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+        	resCtrl.selectDateAndTime(currentDate, invalidTime);
+        }, "Expected IllegalArgumentException booking time is null");
+	}
+	
+	@Test
+	@DisplayName("Validation: failure with booking when date is null")
+	public void testDateNull() throws DataAccessException {
+		// Opretter info for trin 1-3
+		resCtrl.findPatient("20112233");
+        resCtrl.selectEmployee(6);
+        resCtrl.selectTreatment("Almindelig fodbehandling");
+        
+        LocalDate currentDate = null;
+        LocalTime validTime = LocalTime.of(10, 0);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+        	resCtrl.selectDateAndTime(currentDate, validTime);
+        }, "Expected IllegalArgumentException booking date is null");
+	}
+	
+	@Test
 	@DisplayName("Condition Check: failure confirming incomplete reservation")
 	public void testConfrimIncompleteReservation() throws DataAccessException {
 		// Prøver at bekræfte uden at have udfyldt alle trin

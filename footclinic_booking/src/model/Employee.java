@@ -12,6 +12,10 @@ public class Employee extends Person {
 		this.type = type;
 	}
 	
+	// TOM STANDARDKONSTRUKTØR (VIGTIG FOR DB-LAGET)
+	public Employee() {
+	}
+	
 	public Employee(String name, String phonenr, String email, String type) {
 		super(name, phonenr, email);
 		this.type = type;
