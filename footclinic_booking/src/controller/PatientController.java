@@ -6,8 +6,6 @@ import db.PatientDAO;
 import db.PatientDB;
 
 import java.util.stream.Stream;
-
-
 import java.util.List;
 
 import db.DataAccessException;
@@ -51,10 +49,6 @@ String address, String zipcode, String city) {
 	public List<Patient> getAllPatients() throws DataAccessException {
 		return patientDAO.getAllPatients();
 	}
-	
-	public List<Patient> getAllPatients() throws DataAccessException {
-		return patientDAO.getAllPatients();
-	}
 
 	
 	public void confirmPatient() throws DataAccessException
@@ -79,5 +73,6 @@ String address, String zipcode, String city) {
 	{
 		return currentPatient;
 	}
+}
 	
 	
