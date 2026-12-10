@@ -18,12 +18,12 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="lib/LGoodDatePicker-11.2.1.jar">
+	<classpathentry kind="lib" path="footclinic_booking/lib/LGoodDatePicker-11.2.1.jar">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="lib/mssql-jdbc-13.4.0.jre11.jar">
+	<classpathentry kind="lib" path="footclinic_booking/lib/mssql-jdbc-13.4.0.jre11.jar">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
