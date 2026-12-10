@@ -8,8 +8,8 @@ import java.awt.*;
 
 public class MainUI extends JFrame {
 	private JTabbedPane tabbedPane;
-	private ReservationUI reservationUI;
 	private PatientUI patientUI;
+	private ReservationMainPanel reservationMainPanel;
 	private JournalUI journalUI;
 	
 	public MainUI() throws DataAccessException {
@@ -26,8 +26,8 @@ public class MainUI extends JFrame {
 		tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 13));
 	
 		// 1. FANEBLAD: Reservationer (UC1 - Opret reservation)
-		reservationUI = new ReservationUI();
-		tabbedPane.addTab("📅 Booking & Reservation", reservationUI);
+		reservationMainPanel = new ReservationMainPanel();
+		tabbedPane.addTab("📅 Booking & Reservationer", reservationMainPanel);
 
 		// 2. FANEBLAD: Patientstyring (UC2 - Klar til PatientUI)
 		patientUI = new PatientUI();
