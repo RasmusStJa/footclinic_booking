@@ -216,9 +216,29 @@ public class UpdateReservationUI extends JPanel {
 		try {
 			resCtrl.selectReservationToUpdate(r);
 			
-			if (r.getTreatment() != null) comboTreatment.setSelectedItem(r.getTreatment());
-			if (r.getEmployee() != null) comboEmployee.setSelectedItem(r.getEmployee());
-			if (r.getDate() != null) datePicker.setDate(r.getDate());
+			if ( r.getEmployee() != null) {
+				for (int i = 0; i < comboEmployee.getItemCount(); i++) {
+					Employee e = comboEmployee.getItemAt(i);
+					if (e != null && e.getId() == r.getEmployee().getId()) {
+						comboEmployee.setSelectedIndex(i);
+						break;
+					}
+				}
+			}
+			
+			if (r.getTreatment() != null) {
+				for (int i = 0; i < comboTreatment.getItemCount(); i++) {
+					Treatment t = comboTreatment.getItemAt(i);
+					if (t != null && t.getTreatmentId() == r.getTreatment().getTreatmentId()) {
+						comboTreatment.setSelectedIndex(i);
+						break;
+					}
+				}
+			}
+			
+			if (r.getDate() != null) {
+				datePicker.setDate(r.getDate());
+			}
 			
 			btnSaveUpdate.setEnabled(true);
 		} finally {

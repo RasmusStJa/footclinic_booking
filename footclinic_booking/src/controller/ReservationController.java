@@ -104,8 +104,11 @@ public class ReservationController {
 					String.format("Treatment (kl. %s - %s) is outside of clinic's open hours (kl. 08:00 - 17:00)", startTime, endTime)
 				);
 		}
+		
+		int ignoreId =(currentReservation.getReservationId() > 0) ? currentReservation.getReservationId() : -1;
+		
 		// Tjek i DB om behandleren er ledig på det valgt tidspunkt
-		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin);
+		boolean available = reservationDAO.isTimeAvailable(currentReservation.getEmployee().getId(), date, startTime, durationMin, ignoreId);
 		if(available) {
 			currentReservation.setDate(date);
 			currentReservation.setStartTime(startTime);

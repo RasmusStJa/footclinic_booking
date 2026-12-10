@@ -99,6 +99,7 @@ public class ReservationDB implements ReservationDAO {
 				while (rs.next()) {
 					Reservation r = new Reservation();
 //					System.out.println("DEBUG DB -> ResID: " + rs.getInt("reservation_id") + " | Start: " + rs.getTime("start_time") + " | EmpID: " + rs.getInt("employee_id") + " | Varighed: " + rs.getInt("duration_min") + " min");
+					r.setReservationId(rs.getInt("reservation_id"));
 					if (rs.getTime("start_time") != null) {
 						r.setStartTime(rs.getTime("start_time").toLocalTime());
 					} r.setStatus(rs.getString("status"));

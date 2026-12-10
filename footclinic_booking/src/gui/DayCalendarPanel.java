@@ -272,13 +272,18 @@ public class DayCalendarPanel extends JPanel {
 				return true;
 			}
 			
+			Reservation current = resCtrl.getCurrentReservation();
 			LocalTime slotEnd = slotTime.plusMinutes(durationMin);
 			
 			for (Reservation r : reservations) {
 				if (r != null && r.getEmployee() != null && r.getEmployee().getId() == employeeId) {
-				LocalTime rStart = normalizeTime(r.getStartTime());
-				int rDuration = (r.getTreatment() != null && r.getTreatment().getDurationMin() > 0) ? r.getTreatment().getDurationMin() : 30;
-				LocalTime rEnd = rStart.plusMinutes(rDuration);
+					if (current != null && current.getReservationId() > 0 && r.getReservationId() == current.getReservationId()) {
+						continue;
+					}
+					
+					LocalTime rStart = normalizeTime(r.getStartTime());
+					int rDuration = (r.getTreatment() != null && r.getTreatment().getDurationMin() > 0) ? r.getTreatment().getDurationMin() : 30;
+					LocalTime rEnd = rStart.plusMinutes(rDuration);
 			
 				if (slotTime.isBefore(rEnd) && slotEnd.isAfter(rStart)) {
 					return false;

@@ -206,12 +206,12 @@ public class ReservationUI extends JPanel {
     	add(pnlRight, BorderLayout.EAST);
 }
 
-    private JPanel createSearchPanel() {
-        JPanel pnl = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-        pnl.add(txtPhone);
-        pnl.add(btnSearchPatient);
-        return pnl;
-    }
+//    private JPanel createSearchPanel() {
+//        JPanel pnl = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+//        pnl.add(txtPhone);
+//        pnl.add(btnSearchPatient);
+//        return pnl;
+//    }
 
     private void addFormRow(JPanel container, GridBagConstraints gbc, int row, String labelText, Component comp) {
         gbc.gridx = 0;
