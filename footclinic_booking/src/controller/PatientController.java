@@ -69,4 +69,4 @@ String address, String zipcode, String city) {
 		return currentPatient;
 	}
 	
-	}
+	
