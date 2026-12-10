@@ -53,26 +53,60 @@ public class PatientDB implements PatientDAO {
 
 	@Override
 	public void addPatient(Patient p) throws DataAccessException {
-		String sql = "INSERT INTO Patient (name, phonenr, email, cpr, address, zipcode, city) VALUES (?, ?, ?, ?, ?, ?, ?)";
-		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-			ps.setString(1, p.getName());
-			ps.setString(2, p.getPhonenr());
-			ps.setString(3, p.getEmail());
-			ps.setString(4, p.getCpr());
-			ps.setString(5, p.getAddress());
-			ps.setString(6, p.getZipcode());
-			ps.setString(7, p.getCity());
-			ps.executeUpdate();
-
-			ResultSet keys = ps.getGeneratedKeys();
-			if (keys.next()) {
-				p.setId(keys.getInt(1));
-			}
-		} catch (SQLException ex) {
-			throw new DataAccessException("Kunne ikke oprette patient", ex);
-		}
-	}
+		String sql1 = "INSERT INTO PERSON (first_name, last_name, phone, email) VALUES (?, ?, ?, ?)";
+		String sql2 = "IF NOT EXISTS (SELECT 1 FROM Zipcode WHERE zipcode = ?) INSERT INTO Zipcode (zipcode, city) VALUES (?, ?)";
+		String sql3 = "INSERT INTO PATIENT (patient_id ,cpr, address, zipcode) VALUES (?, ?, ?, ?)";
 		
+		try (Connection c = DBConnection.getInstance().getConnection();) {
+			
+			try(PreparedStatement ps = c.prepareStatement(sql2))
+			{
+				ps.setString(1, p.getZipcode());
+				ps.setString(2, p.getZipcode());
+				ps.setString(3, p.getCity());
+				ps.executeUpdate();
+			}
+			
+			try(PreparedStatement ps = c.prepareStatement(sql1, Statement.RETURN_GENERATED_KEYS))
+			{
+				String[] arr = p.getName().split(" ");
+				String firstName = arr[0];
+				String lastName = arr [1];
+				ps.setString(1, firstName);
+				ps.setString(2, lastName);
+				ps.setString(3, p.getPhonenr());
+				ps.setString(4, p.getEmail());
+				ps.executeUpdate();
+				
+				ResultSet keys = ps.getGeneratedKeys();
+				if (keys.next()) {
+					p.setId(keys.getInt(1));
+				}
+				            }
+		
+			try(PreparedStatement ps = c.prepareStatement(sql3))
+			{
+				ps.setInt(1, p.getId());
+				ps.setString(2, p.getCpr());
+				ps.setString(3, p.getAddress());
+				ps.setString(4, p.getZipcode());
+				ps.executeUpdate();
+				
+//				int newId = DBConnection.getInstance().executeInsertWithIdentity(ps);
+//				if (newId > 0) {
+//				                p.setId(newId);
+//				}
+				}
+			
+			
+			
+		}	
+		 catch (SQLException ex) {
+			throw new DataAccessException("Kunne ikke oprette patient", ex);
+		
+		}
+}
+
 
 	@Override
 	public List<Patient> getAllPatients() throws DataAccessException {
