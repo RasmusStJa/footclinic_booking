@@ -422,7 +422,7 @@ public class ReservationUI extends JPanel implements PanelSetup{
     		}
     		dayCalendarPanel.updateCalendar(selectedDate, employeesToDisplay, selectedTreatment);
     	} catch (Exception e) {
-    		System.err.println("Fejl i refreshCalendar: " + e.getMessage());
+    		Popup.error(this, "Fejl i refreshCalendar: " + e.getMessage());
     		e.printStackTrace();
     	}
     }
@@ -437,11 +437,12 @@ public class ReservationUI extends JPanel implements PanelSetup{
     	updateSummary();
     	refreshCalendar(); }
 
-    private void showWarning(String msg) {
-        JOptionPane.showMessageDialog(this, msg, "Advarsel", JOptionPane.WARNING_MESSAGE);
-    }
-
-    private void showError(String msg) {
-        JOptionPane.showMessageDialog(this, msg, "Fejl", JOptionPane.ERROR_MESSAGE);
-    }
+    // Erstattet med kald til Popup
+//    private void showWarning(String msg) {
+//        JOptionPane.showMessageDialog(this, msg, "Advarsel", JOptionPane.WARNING_MESSAGE);
+//    }
+//
+//    private void showError(String msg) {
+//        JOptionPane.showMessageDialog(this, msg, "Fejl", JOptionPane.ERROR_MESSAGE);
+//    }
 }

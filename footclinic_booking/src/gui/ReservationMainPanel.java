@@ -20,7 +20,7 @@ public class ReservationMainPanel extends JPanel {
 		try {
 			this.resCtrl = new ReservationController();
 		} catch (DataAccessException e) {
-			JOptionPane.showMessageDialog(this, "Kunne ikke oprette forbindelse til databasen: " + e.getMessage());
+			Popup.error(this, "Kunne ikke forbinde til databasen ved opstart: " + e.getMessage());
 		}
 		
 		this.createPanel = new ReservationUI(resCtrl);
