@@ -84,6 +84,16 @@ public class ReservationController {
 			throw new IllegalStateException("Patient, practitioner and treatment must be selected before choosing date and time");
 		}
 		
+		if(date == null)
+		{
+			throw new IllegalArgumentException("Date can't be null");
+		}
+		
+		if(startTime == null)
+		{
+			throw new IllegalArgumentException("Time can't be null");
+		}
+		
 		//Forretningsregel: dato kan ikke være i fortiden
 		if (date.isBefore(LocalDate.now())) {
 			throw new IllegalArgumentException("Date can't be in the past");
