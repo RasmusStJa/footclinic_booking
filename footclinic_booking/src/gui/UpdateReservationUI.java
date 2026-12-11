@@ -17,7 +17,7 @@ import model.Treatment;
 import com.github.lgooddatepicker.components.DatePicker;
 import com.github.lgooddatepicker.components.DatePickerSettings; 
 
-public class UpdateReservationUI extends JPanel {
+public class UpdateReservationUI extends JPanel implements PanelSetup {
 	private ReservationController resCtrl;
 	
 	private JTextField txtSearchPhone;
@@ -36,13 +36,18 @@ public class UpdateReservationUI extends JPanel {
 	private boolean isUpdatingForm = false;
 	
 	public UpdateReservationUI(ReservationController resCtrl) {
-		this.resCtrl = resCtrl;
+		try {
+			this.resCtrl = new ReservationController();
+		} catch (DataAccessException e) {
+			Popup.error(this, "Kunne ikke forbinde til databasen ved opstart: " + e.getMessage());
+		}
 		initComponents();
 		setupLayout();
 		setupListeners();
 	}
 
-	private void initComponents() {
+	@Override
+	public void initComponents() {
 		txtSearchPhone = new JTextField(12);
 		btnSearch = new JButton("Søg Patient");
 		
@@ -75,7 +80,8 @@ public class UpdateReservationUI extends JPanel {
 		loadInitialData();
 	}
 
-	private void setupLayout() {
+	@Override
+	public void setupLayout() {
 		setLayout(new BorderLayout(10, 10));
 		
 		// TOP: Search and choose reservation
@@ -147,7 +153,8 @@ public class UpdateReservationUI extends JPanel {
 		add(centerPanel, BorderLayout.CENTER);
 	}
 	
-	private void setupListeners() {
+	@Override
+	public void setupListeners() {
 		btnSearch.addActionListener(e -> searchReservations());
 		txtSearchPhone.addActionListener(e -> searchReservations());
 		
@@ -176,14 +183,14 @@ public class UpdateReservationUI extends JPanel {
 	private void searchReservations() {
 		String phone = txtSearchPhone.getText().trim();
 		if (phone.isEmpty()) {
-			JOptionPane.showMessageDialog(this, "Indtast et telefonnummer");
+			Popup.warning(this, "Indtast venligst et telefonnummer for at søge.");
 			return;
 		}
 		
 		try {
 			Patient p = resCtrl.findPatient(phone);
 			if (p == null) {
-				JOptionPane.showMessageDialog(this, "Ingen patient fundet med tilf: " + phone);
+				Popup.warning(this, "Ingen patient fundet med tlf: " + phone);
 				return;
 			}
 			
@@ -202,10 +209,10 @@ public class UpdateReservationUI extends JPanel {
 			}
 			
 			if (upcomingReservations.isEmpty()) {
-				JOptionPane.showMessageDialog(this, "Patienten har ingen kommende reservationer");
+				Popup.info(this, "Patienten har ingen kommende reservationer.");
 			}
 		} catch (DataAccessException ex) {
-			JOptionPane.showMessageDialog(this, "Fejl ved søgning: " +  ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+			Popup.error(this, "Databasefejl ved søgning: " + ex.getMessage());
 		}
 	}
 	
@@ -284,13 +291,13 @@ public class UpdateReservationUI extends JPanel {
 		try {
 			boolean success = resCtrl.confirmUpdateReservation();
 			if (success) {
-				JOptionPane.showMessageDialog(this, "Reservation blev succesfuldt opdateret og gemt");
+				Popup.info(this, "Reservationen blev opdateret og gemt i databasen!");
 				resetForm();
 			} else {
-				JOptionPane.showMessageDialog(this, "Kunne ikke opdatere reservationen, tjek om tidspunktet er ledigt", "Advarsel", JOptionPane.WARNING_MESSAGE);
+				Popup.warning(this, "Kunne ikke opdatere reservationen. Tjek om det valgte tidspunkt er ledigt.");
 			}
 		} catch(DataAccessException ex) {
-			JOptionPane.showMessageDialog(this, "Fejl ved gemning: " + ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+			Popup.error(this, "Databasefejl ved gemning: " + ex.getMessage());
 		}
 	}
 	
@@ -308,7 +315,7 @@ public class UpdateReservationUI extends JPanel {
 				}
 			}
 		} catch (DataAccessException e) {
-			System.err.println("Fejl ved indlæsning af stamdata: " + e.getMessage());
+			Popup.error(this, "Fejl ved indlæsning af stamdata: " + e.getMessage());
 		}
 	}
 	

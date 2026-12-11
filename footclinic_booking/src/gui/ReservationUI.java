@@ -26,7 +26,7 @@ import com.github.lgooddatepicker.zinternaltools.DateChangeEvent;
  * Brugerflade til Opret Reservation (UC1).
  * Anvender GridBagLayout.
  */
-public class ReservationUI extends JPanel {
+public class ReservationUI extends JPanel implements PanelSetup{
 
     private ReservationController resCtrl;
 
@@ -58,7 +58,7 @@ public class ReservationUI extends JPanel {
         try {
             this.resCtrl = new ReservationController();
         } catch (DataAccessException e) {
-            showError("Kunne ikke forbinde til databasen ved opstart: " + e.getMessage());
+        	Popup.error(this, "Kunne ikke forbinde til databasen ved opstart: " + e.getMessage());
         }
 
         initComponents();
@@ -66,7 +66,8 @@ public class ReservationUI extends JPanel {
         setupListeners();
     }
 
-    private void initComponents() {
+    @Override
+	public void initComponents() {
     	// Trin 1: Patient oplysninger
     	txtPhone = new JTextField(10);
     	btnSearchPatient = new JButton("Søg Patient");
@@ -135,11 +136,12 @@ public class ReservationUI extends JPanel {
                 comboTreatment.addItem(t);
             }
         } catch (DataAccessException e) {
-            showError("Fejl ved indlæsning af stamdata fra databasen: " + e.getMessage());
+        	Popup.error(this, "Fejl ved indlæsning af stamdata fra databasen: " + e.getMessage());
         }
     }
-
-    private void setupLayout() {
+    
+    @Override
+    public void setupLayout() {
     	setLayout(new BorderLayout(10, 10));
     	
     	// --- VENSTRE SIDE: FORMULAR ---
@@ -247,7 +249,8 @@ public class ReservationUI extends JPanel {
         gbc.insets = new Insets(8, 12, 8, 12);
     }
 
-    private void setupListeners() {
+    @Override
+    public void setupListeners() {
 
     	// Søg patient
     	btnSearchPatient.addActionListener(e -> {
@@ -255,7 +258,7 @@ public class ReservationUI extends JPanel {
             try {
                 String phone = txtPhone.getText().trim();
                 if (phone.isEmpty()) {
-                    showWarning("Indtast venligst et telefonnummer.");
+                	Popup.warning(this, "Indtast venligst et telefonnummer.");
                     return;
                 }
 
@@ -265,12 +268,12 @@ public class ReservationUI extends JPanel {
                     lblPatientInfo.setForeground(new Color(46, 125, 50));
                     updateSummary();
                 } else {
-                    showWarning("Ingen patient fundet med telefonnummer: " + phone);
+                	Popup.warning(this, "Ingen patient fundet med telefonnummer: " + phone);
                     lblPatientInfo.setText("Patient ikke fundet");
                     lblPatientInfo.setForeground(Color.RED);
                 }
             } catch (DataAccessException ex) {
-                showError("Databasefejl ved patientsøgning: " + ex.getMessage());
+            	Popup.error(this, "Databasefejl ved patientsøgning: " + ex.getMessage());
             }
         });
 
@@ -283,7 +286,7 @@ public class ReservationUI extends JPanel {
     				updateSummary();
     				refreshCalendar();
     			} catch (DataAccessException ex) {
-    				showError(ex.getMessage());
+    				Popup.error(this, "Fejl ved valg af behandler: " + ex.getMessage());
     			}
     		}
     	});
@@ -296,7 +299,7 @@ public class ReservationUI extends JPanel {
     				updateSummary();
     				refreshCalendar();
     			} catch (DataAccessException ex) {
-    				showError(ex.getMessage());
+    				Popup.error(this, "Fejl ved valg af ydelse: " + ex.getMessage());
     			}
     		}
     	});
@@ -310,7 +313,7 @@ public class ReservationUI extends JPanel {
     					resCtrl.selectDateAndTime(newDate, resCtrl.getCurrentReservation().getStartTime());
     				}
     			} catch (DataAccessException ex) {
-    				showError(ex.getMessage());
+    				Popup.error(this, "Fejl ved opdatering af dato: " + ex.getMessage());
     			}
     			updateSummary();
     		}
@@ -335,14 +338,14 @@ public class ReservationUI extends JPanel {
     		try {
     			boolean success = resCtrl.confirmReservation();
     			if (success) {
-    				JOptionPane.showMessageDialog(this, "✓ Reservationen er oprettet og gemt i databasen!", "Succes", JOptionPane.INFORMATION_MESSAGE);
+    				Popup.info(this, "Reservationen er oprettet og gemt i databasen!");
     				resetForm();
     				
     			} else {
-    				showWarning("Kunne ikke oprette reservationen. Tjek om alle felter er udfyldt.");
+    				Popup.warning(this, "Kunne ikke oprette reservationen. Tjek om alle felter er udfyldt.");
     			}
     		} catch (DataAccessException ex) {
-    			showError("Databasefejl ved gemning: " + ex.getMessage());
+    			Popup.error(this, "Databasefejl ved gemning: " + ex.getMessage());
     		}
     	});
     	
