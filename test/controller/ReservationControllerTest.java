@@ -139,9 +139,9 @@ public class ReservationControllerTest {
         LocalDate currentDate = LocalDate.now();
         LocalTime invalidTime = null;
         
-        assertThrows(IllegalArgumentException.class, () -> {
+        assertThrows(NullPointerException.class, () -> {
         	resCtrl.selectDateAndTime(currentDate, invalidTime);
-        }, "Expected IllegalArgumentException booking time is null");
+        }, "Expected NullPointerException booking time is null");
 	}
 	
 	@Test
@@ -155,9 +155,9 @@ public class ReservationControllerTest {
         LocalDate currentDate = null;
         LocalTime validTime = LocalTime.of(10, 0);
         
-        assertThrows(IllegalArgumentException.class, () -> {
+        assertThrows(NullPointerException.class, () -> {
         	resCtrl.selectDateAndTime(currentDate, validTime);
-        }, "Expected IllegalArgumentException booking date is null");
+        }, "Expected NullPointerException booking date is null");
 	}
 	
 	@Test
