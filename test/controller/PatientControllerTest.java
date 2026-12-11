@@ -61,6 +61,9 @@ public class PatientControllerTest {
 	//Creation of patient
 	Patient p = new Patient(null, null, null, null, null, null, null);
 	
+	//Setting currentPatient
+	pntCtrl.setCurrentPatient(p);
+	
 	//Check to see if patient was filled in correctly
 	assertThrows(IllegalStateException.class, () -> {
     	pntCtrl.confirmPatient();
@@ -72,7 +75,7 @@ public class PatientControllerTest {
 	public void enterPatientInfoNull()
 	{
 	//creation of patient
-	Patient p = pntCtrl.createPatient();
+	 pntCtrl.createPatient();
 	
 		
 	//Putting information onto patient
@@ -86,7 +89,7 @@ public class PatientControllerTest {
 	public void enterPatientInfoSomeNull()
 	{
 	//Creation of patient
-	Patient p = pntCtrl.createPatient();
+	pntCtrl.createPatient();
 		
 	//Changing info on patient
 	assertThrows(IllegalArgumentException.class, () -> {

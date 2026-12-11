@@ -74,6 +74,11 @@ String address, String zipcode, String city) {
 		return currentPatient;
 	}
 	
+	public void setCurrentPatient(Patient p)
+	{
+		currentPatient = p;
+	}
+	
 }
 	
 	
