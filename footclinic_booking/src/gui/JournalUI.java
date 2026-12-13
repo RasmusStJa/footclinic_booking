@@ -2,6 +2,7 @@ package gui;
 
 import javax.swing.*;
 import java.util.List;
+import java.util.ArrayList;
 
 import javax.swing.Box;
 
@@ -9,15 +10,23 @@ import controller.*;
 import db.*;
 import model.*;
 import java.awt.*;
+import java.time.LocalDate;
 
 public class JournalUI extends JPanel implements PanelSetup{
 	private ReservationController reservationCtrl;
 	private PatientController patientCtrl;
+	private JournalController journalCtrl;
+	
+	private Patient patient;
+	
+	private Reservation reservation;
+	private int resIndex;
 	
 	private JLabel patientLabel;
-	private Box patientBox;
 	private JComboBox<Patient> patientCombo;
 	
+	private LocalDate currentDate;
+	private ArrayList<Reservation> currentReservations;
 	
 	private static final long serialVersionUID = 1L;
 	private JPanel leftPanel;
@@ -26,7 +35,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 	private GridBagConstraints gbcRight;
 	private JPanel centerPanel;
 	private GridBagConstraints gbcCenter;
-	private JTextArea textArea;
+	private JTextArea journalText;
 	private JPanel topPanel;
 	private JPanel bottomPanel;
 	private GridBagConstraints gbcBottom;
@@ -36,10 +45,13 @@ public class JournalUI extends JPanel implements PanelSetup{
 	 */
 	public JournalUI(){
 		try {
+			reservationCtrl = new ReservationController();
 			patientCtrl = new PatientController();
+			journalCtrl = new JournalController();
 		} catch (DataAccessException e) {
 			Popup.error(this, "Kunne ikke forbinde til databasen ved opstart: "+e.getMessage());
 		}
+		
 		//list patients
 		//list reservations
 		//open journal entry
@@ -47,11 +59,17 @@ public class JournalUI extends JPanel implements PanelSetup{
         initComponents();
         setupLayout();
         setupListeners();
+        
+        getReservation();
+        updateJournal();
 	}
 
 	@Override
 	public void initComponents() {
-		//patientBox = Box.createVerticalBox();
+		resIndex = 0;
+		currentDate = LocalDate.now();
+		currentReservations = new ArrayList<Reservation>();
+		
 		patientLabel = new JLabel("Patienter:");
 		patientCombo = new JComboBox<Patient>();
 		
@@ -69,11 +87,9 @@ public class JournalUI extends JPanel implements PanelSetup{
 		gbcCenter = new GridBagConstraints();
 		gbcBottom = new GridBagConstraints();
 		
-		textArea = new JTextArea();
-		textArea.setFont(new Font("Tahoma", Font.PLAIN, 13));
+		journalText = new JTextArea();
+		journalText.setFont(new Font("Tahoma", Font.PLAIN, 13));
 		
-		//gbcRight.gridx = 0;
-		//gbcRight.gridy = 0;
 		loadDataFromDatabase();
 	}
 	
@@ -91,7 +107,6 @@ public class JournalUI extends JPanel implements PanelSetup{
 	public void setupLayout() {
 		setLayout(new BorderLayout());
 		
-		//add(patientBox, BorderLayout.NORTH);
 		topPanel.add(patientLabel);
 		topPanel.add(patientCombo);
 		add(topPanel, BorderLayout.NORTH);
@@ -114,7 +129,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 		gbc_textArea.fill = GridBagConstraints.BOTH;
 		gbc_textArea.gridx = 0;
 		gbc_textArea.gridy = 1;
-		centerPanel.add(textArea, gbc_textArea);
+		centerPanel.add(journalText, gbc_textArea);
 		
 		gbcBottom.anchor = GridBagConstraints.SOUTH;
 		gbcBottom.insets = new Insets(0, 10, 10, 10);
@@ -126,5 +141,48 @@ public class JournalUI extends JPanel implements PanelSetup{
 	public void setupListeners() {
 		// TODO Auto-generated method stub
 		
+	}
+	
+	private void getReservation() {
+		try {
+			if (resIndex >= currentReservations.size()) {
+				getNextReservation();
+			} else if (resIndex < 0) {
+				getPreviousReservation();
+			} else if (currentReservations.size() > 0) {
+				reservation = reservationCtrl.getReservationsForDate(currentDate).get(resIndex);
+			}
+		} catch (DataAccessException e) {
+			Popup.error(this, "Kunne ikke tilgå database: "+e.getMessage());
+		}
+	}
+	
+	private void getPreviousReservation() {
+		//accommodate for if the resindex is too high
+		if (resIndex >= currentReservations.size()) { getNextReservation(); }
+		
+		//while there are reservations for this day or the index is too low
+		while (currentReservations.size() > 0 || resIndex < 0) {
+			resIndex = 0;
+			currentDate.minusDays(1);
+		}
+		getReservation();
+	}
+	
+	private void getNextReservation() {
+		//accommodate for if the resindex is too low
+		if (resIndex < 0) { getPreviousReservation(); }
+		
+		//while there are reservations for this day or the index is too low
+		while (currentReservations.size() > 0 || resIndex >= currentReservations.size()) {
+			resIndex = 0;
+			currentDate.plusDays(1);
+		}
+		getReservation();
+	}
+	
+	void updateJournal() {
+		journalCtrl.informationJournalEntry(reservation);
+		journalText.setText(journalCtrl.getNotes());
 	}
 }

@@ -15,7 +15,7 @@ public class JournalController {
 		this.currentJournalEntry = new JournalEntry(0, null);
 		return currentJournalEntry;
 	}
-	
+	public String getNotes() { return currentJournalEntry.getNotes(); }
 	public void informationJournalEntry(Reservation r) 	{ currentJournalEntry.setReservation(r); }
 	public void updateJournalEntry(String notes) 		{ currentJournalEntry.setNotes(notes); }
 	public void confirmJournalEntry() throws DataAccessException {
