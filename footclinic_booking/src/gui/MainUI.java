@@ -11,6 +11,8 @@ public class MainUI extends JFrame {
 	private PatientUI patientUI;
 	private ReservationMainPanel reservationMainPanel;
 	private JournalUI journalUI;
+	private TreatmentUI treatmentUI;
+	
 	
 	public MainUI() throws DataAccessException {
 			// Vinduesopsætning
@@ -36,6 +38,9 @@ public class MainUI extends JFrame {
 		// 3. FANEBLAD: Journaler (UC3 - Journalnotater)
 		journalUI = new JournalUI();//createPlaceholderPanel( "Journalstyring (UC3)", "Her integreres JournalUI til historik, behandlingsoversigt og notater." );
 		tabbedPane.addTab("📋 Journaler", journalUI);
+		
+		treatmentUI = new TreatmentUI();
+		tabbedPane.addTab("🩺 Behandling", treatmentUI);
 
 		// 4. FANEBLAD: Stamdata (Behandlinger & Medarbejdere)
 		JPanel stamdataPanel = createPlaceholderPanel( "Ydelser & Medarbejdere", "Oversigt over klinikkens behandlinger, priser, varighed og behandlere." );
