@@ -16,21 +16,20 @@ public class JournalDB implements JournalDAO {
 	private static final String UPDATE_NOTES =
 			"UPDATE JournalEntry SET notes = ? WHERE entry_id = ?";
 
+	// Seneste journalnotat til reservationen
 	private static final String SELECT_BY_RESERVATION =
 			"SELECT TOP 1 entry_id, notes FROM JournalEntry " +
-			"WHERE patient_id = ? AND employee_id = ? AND entry_date = ? " +
-			"ORDER BY entry_id DESC";
+			"WHERE reservation_id = ? ORDER BY entry_id DESC";
 
+	// entry_id er IDENTITY og entry_date får DEFAULT GETDATE(), så de angives ikke
 	private static final String INSERT_JOURNAL =
-			"INSERT INTO JournalEntry (entry_date, notes, patient_id, employee_id) VALUES (?, ?, ?, ?)";
+			"INSERT INTO JournalEntry (notes, reservation_id) VALUES (?, ?)";
 
 	@Override
 	public JournalEntry findByEntry(Reservation r) throws DataAccessException {
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement ps = con.prepareStatement(SELECT_BY_RESERVATION)) {
-			ps.setInt(1, r.getPatient().getId());
-			ps.setInt(2, r.getEmployee().getId());
-			ps.setDate(3, Date.valueOf(r.getDate()));
+			ps.setInt(1, r.getReservationId());
 			try (ResultSet rs = ps.executeQuery()) {
 				if (rs.next()) {
 					JournalEntry j = new JournalEntry(rs.getInt("entry_id"), r);
@@ -39,7 +38,7 @@ public class JournalDB implements JournalDAO {
 				}
 			}
 		} catch (SQLException e) {
-			throw new DataAccessException("Fejl ved søgning efter journalnotat til reservation " + r.getReservationId(), e);
+			throw new DataAccessException("Fejl ved søgning efter journalnotat til reservation " + r.getReservationId() + ": " + e.getMessage(), e);
 		}
 		return null;
 	}
@@ -52,19 +51,16 @@ public class JournalDB implements JournalDAO {
 			ps.setInt(2, j.getId());
 			return ps.executeUpdate() > 0;
 		} catch (SQLException e) {
-			throw new DataAccessException("Kunne ikke opdatere journalnotat", e);
+			throw new DataAccessException("Kunne ikke opdatere journalnotat: " + e.getMessage(), e);
 		}
 	}
 
 	@Override
 	public void addJournalEntry(JournalEntry j) throws DataAccessException {
-		LocalDate date = j.getDate() != null ? j.getDate() : LocalDate.now();
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement ps = con.prepareStatement(INSERT_JOURNAL, Statement.RETURN_GENERATED_KEYS)) {
-			ps.setDate(1, Date.valueOf(date));
-			ps.setString(2, j.getNotes());
-			ps.setInt(3, j.getPatient().getId());
-			ps.setInt(4, j.getEmployee().getId());
+			ps.setString(1, j.getNotes());
+			ps.setInt(2, j.getReservation().getReservationId());
 
 			int newId = DBConnection.getInstance().executeInsertWithIdentity(ps);
 			if (newId > 0) {

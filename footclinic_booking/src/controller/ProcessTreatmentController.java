@@ -19,8 +19,8 @@ import model.Reservation;
 
 public class ProcessTreatmentController {
 
-	public static final String STATUS_IN_PROGRESS = "i gang";
-	public static final String STATUS_DONE = "Gennemført";
+	public static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
+	public static final String STATUS_DONE = "COMPLETED";
 
 	private PatientDAO patientDAO;
 	private ReservationDAO reservationDAO;

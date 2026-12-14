@@ -29,10 +29,10 @@ public class JournalEntry {
 	public Treatment getTreatment()		{ return getReservation().getTreatment(); 	}
 	
 	public void setReservation(Reservation r) {
-		if (getDate() == getReservation().getDate()) {
-			setDate(r.getDate());
-		}
-		this.reservation = r;
+	    if (this.reservation == null || getDate() == null || getDate().equals(this.reservation.getDate())) {
+	        setDate(r.getDate());
+	    }
+	    this.reservation = r;
 	}
 	public void setNotes(String notes)			{ this.notes = notes;					}
 	public void setEntryNum(int entryNum) 		{ this.entryNum = entryNum; 			}

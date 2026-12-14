@@ -8,7 +8,9 @@ public class Reservation {
 		UNCONFIRMED,
 		CONFIRMED,
 		CANCELLED,
-		DELETED
+		DELETED,
+		IN_PROGRESS,
+		COMPLETED
 	}
 	
 	private int reservationId;
