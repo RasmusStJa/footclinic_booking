@@ -167,7 +167,9 @@ public class PatientUI extends JPanel {
 		if (!phone.matches("\\d{8}")) {
 			return "Telefonnummer skal være 8 cifre.";
 		}
-		if (email.isEmpty() || !email.contains("@")) {
+		
+		String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+		if (email.isEmpty() || !email.matches(emailRegex)) {
 			return "E-mail er ugyldig.";
 		}
 		if (!cpr.matches("\\d{10}")) {

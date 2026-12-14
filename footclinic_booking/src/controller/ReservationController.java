@@ -130,7 +130,7 @@ public class ReservationController {
 	/**
 	 * TRIN 5: Bekræft og gem reservationen i SQL Server
 	 */
-	public boolean confirmReservation() throws DataAccessException {
+	public synchronized boolean confirmReservation() throws DataAccessException {
 		if(currentReservation == null ||
 				currentReservation.getPatient() == null ||
 				currentReservation.getEmployee() == null ||
@@ -138,6 +138,21 @@ public class ReservationController {
 				currentReservation.getDate() == null ||
 				currentReservation.getStartTime() == null) {
 			throw new IllegalStateException("Reservation isn't filled correctly and can't be saved in the system");
+		}
+		
+		int durationMin = currentReservation.getTreatment().getDurationMin();
+		int ignoreId = (currentReservation.getReservationId() > 0) ? currentReservation.getReservationId() : -1;
+		
+		boolean available = reservationDAO.isTimeAvailable(
+				currentReservation.getEmployee().getId(),
+				currentReservation.getDate(),
+				currentReservation.getStartTime(),
+				durationMin,
+				ignoreId
+		);
+		
+		if (!available) {
+			return false; // time slot has been either fully or partially taken by another reservation
 		}
 		
 		// Opdater status og gem i databasen via DAO
@@ -194,8 +209,13 @@ public class ReservationController {
 		this.currentReservation = selectedReservation;
 	}
 	
-	public boolean confirmUpdateReservation() throws DataAccessException {
-		if (currentReservation == null || currentReservation.getReservationId() <= 0) {
+	public synchronized boolean confirmUpdateReservation() throws DataAccessException {
+		if (currentReservation == null ||
+				currentReservation.getReservationId() <= 0 ||
+				currentReservation.getEmployee() == null ||
+				currentReservation.getTreatment() == null ||
+				currentReservation.getDate() == null ||
+				currentReservation.getStartTime() == null) {
 			return false;
 		}
 		
@@ -207,7 +227,11 @@ public class ReservationController {
 		);
 		
 		if (available) {
-			return reservationDAO.updateReservation(currentReservation);
+			boolean updated = reservationDAO.updateReservation(currentReservation);
+			if (updated) {
+				this.currentReservation = null;
+				return true;
+			}
 		}
 		return false;
 	}
