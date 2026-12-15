@@ -11,11 +11,21 @@ public class JournalController {
 		journalDAO = new JournalDB();
 	}
 	
+	public JournalEntry getJournalEntry(Reservation r) throws DataAccessException {
+		try {
+			currentJournalEntry = journalDAO.findByEntry(r);
+		} catch (DataAccessException e) {
+			throw new DataAccessException("Could get joural by entry: "+e.getMessage(), e);
+		}
+		return currentJournalEntry;
+	}
+	
 	public JournalEntry createJournalEntry() {
 		this.currentJournalEntry = new JournalEntry(0, null);
 		return currentJournalEntry;
 	}
 	public String getNotes() { return currentJournalEntry.getNotes(); }
+	public void setNotes(String notes) { currentJournalEntry.setNotes(notes); }
 	public void informationJournalEntry(Reservation r) 	{ currentJournalEntry.setReservation(r); }
 	public void updateJournalEntry(String notes) 		{ currentJournalEntry.setNotes(notes); }
 	public void confirmJournalEntry() throws DataAccessException {

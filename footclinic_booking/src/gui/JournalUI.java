@@ -40,6 +40,10 @@ public class JournalUI extends JPanel implements PanelSetup{
 	private JPanel bottomPanel;
 	private GridBagConstraints gbcBottom;
 	private JLabel dateLabel;
+	
+	private JButton NextBtn;
+	private JButton PrevBtn;
+	private JButton SaveBtn;
 
 	/**
 	 * Create the panel.	
@@ -93,6 +97,10 @@ public class JournalUI extends JPanel implements PanelSetup{
 		
 		dateLabel = new JLabel(currentDate.toString());
 		
+		PrevBtn = new JButton("Tilbage");
+		NextBtn = new JButton("Næste");
+		SaveBtn = new JButton("Gem");
+		
 		loadDataFromDatabase();
 	}
 	
@@ -118,12 +126,12 @@ public class JournalUI extends JPanel implements PanelSetup{
 		
 		gbcLeft.anchor = GridBagConstraints.SOUTHWEST;
 		gbcLeft.insets = new Insets(0, 10, 10, 10);
-		leftPanel.add(new JButton("Tilbage"), gbcLeft);
+		leftPanel.add(PrevBtn, gbcLeft);
 		add(leftPanel, BorderLayout.WEST);
 		
 		gbcRight.anchor = GridBagConstraints.SOUTHEAST;
 		gbcRight.insets = new Insets(0, 10, 10, 10);
-		rightPanel.add(new JButton("Næste"), gbcRight);
+		rightPanel.add(NextBtn, gbcRight);
 		add(rightPanel, BorderLayout.EAST);
 		
 		gbcCenter.anchor = GridBagConstraints.CENTER;
@@ -138,14 +146,24 @@ public class JournalUI extends JPanel implements PanelSetup{
 		
 		gbcBottom.anchor = GridBagConstraints.SOUTH;
 		gbcBottom.insets = new Insets(0, 10, 10, 10);
-		bottomPanel.add(new JButton("Gem"), gbcBottom);
+		bottomPanel.add(SaveBtn, gbcBottom);
 		add(bottomPanel, BorderLayout.SOUTH);
 	}
 
 	@Override
 	public void setupListeners() {
-		// TODO Auto-generated method stub
-		
+		SaveBtn.addActionListener(_ -> save() );
+		NextBtn.addActionListener(_ -> getNextReservation() );
+		PrevBtn.addActionListener(_ -> getPreviousReservation() );
+	}
+	
+	private void save() {
+		journalCtrl.setNotes(journalText.getText());
+		try {
+			journalCtrl.confirmJournalEntry();
+		} catch (DataAccessException e) {
+			Popup.error(this, "Databasefejl ved gemning: " + e.getMessage());
+		}
 	}
 	
 	private void getReservation() {
@@ -156,6 +174,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 				getPreviousReservation();
 			} else if (currentReservations.size() > 0) {
 				reservation = reservationCtrl.getReservationsForDate(currentDate).get(resIndex);
+				journalCtrl.getJournalEntry(reservation);
 			}
 		} catch (DataAccessException e) {
 			Popup.error(this, "Kunne ikke tilgå database: "+e.getMessage());
@@ -175,9 +194,6 @@ public class JournalUI extends JPanel implements PanelSetup{
 	}
 	
 	private void getNextReservation() {
-		//accommodate for if the resindex is too low
-		if (resIndex < 0) { getPreviousReservation(); }
-		
 		//while there are reservations for this day or the index is too low
 		while (currentReservations.size() > 0 || resIndex >= currentReservations.size()) {
 			resIndex = 0;
