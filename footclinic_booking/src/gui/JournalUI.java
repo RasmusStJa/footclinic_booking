@@ -39,6 +39,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 	private JPanel topPanel;
 	private JPanel bottomPanel;
 	private GridBagConstraints gbcBottom;
+	private JLabel dateLabel;
 
 	/**
 	 * Create the panel.	
@@ -90,6 +91,8 @@ public class JournalUI extends JPanel implements PanelSetup{
 		journalText = new JTextArea();
 		journalText.setFont(new Font("Tahoma", Font.PLAIN, 13));
 		
+		dateLabel = new JLabel(currentDate.toString());
+		
 		loadDataFromDatabase();
 	}
 	
@@ -110,6 +113,8 @@ public class JournalUI extends JPanel implements PanelSetup{
 		topPanel.add(patientLabel);
 		topPanel.add(patientCombo);
 		add(topPanel, BorderLayout.NORTH);
+		
+		topPanel.add(dateLabel);
 		
 		gbcLeft.anchor = GridBagConstraints.SOUTHWEST;
 		gbcLeft.insets = new Insets(0, 10, 10, 10);
