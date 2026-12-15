@@ -159,7 +159,7 @@ public class ReservationDB implements ReservationDAO {
 					"JOIN Person pers_p ON p.patient_id = pers_p.person_id " +
 					"WHERE r.patient_id = ? " +
 					" AND r.date >= ? " +
-					" AND r.status NOT IN ('Aflyst', 'CANCELLED', 'DELETED', 'Annulleret') " +
+					" AND r.status NOT IN ('COMPLETED', 'CANCELLED', 'DELETED') " +
 					"ORDER BY r.date ASC, r.start_time ASC";
 
 		try (Connection con = DBConnection.getInstance().getConnection();
