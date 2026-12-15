@@ -36,8 +36,9 @@ public class MainUI extends JFrame {
 		tabbedPane.addTab("👤 Patienter", patientUI);
 
 		// 3. FANEBLAD: Journaler (UC3 - Journalnotater)
-		journalUI = new JournalUI();//createPlaceholderPanel( "Journalstyring (UC3)", "Her integreres JournalUI til historik, behandlingsoversigt og notater." );
-		tabbedPane.addTab("📋 Journaler", journalUI);
+		//createPlaceholderPanel( "Journalstyring (UC3)", "Her integreres JournalUI til historik, behandlingsoversigt og notater." );
+//		journalUI = new JournalUI();
+//		tabbedPane.addTab("📋 Journaler", journalUI);
 		
 		treatmentUI = new TreatmentUI();
 		tabbedPane.addTab("🩺 Behandling", treatmentUI);
