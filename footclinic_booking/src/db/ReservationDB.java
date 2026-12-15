@@ -110,7 +110,7 @@ public class ReservationDB implements ReservationDAO {
 		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, r.status, t.name, t.duration_min " +
 					"FROM Reservation r WITH (NOLOCK) " +
 					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
-					"WHERE r.date = ? AND r.status NOT IN ('Aflyst', 'CANCELLED', 'DELETED', 'Annulleret')";
+					"WHERE r.date = ? AND r.status NOT IN ('CANCELLED', 'DELETED')";
 
 		try (Connection con = DBConnection.getInstance().getConnection();
 				PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -159,7 +159,7 @@ public class ReservationDB implements ReservationDAO {
 					"JOIN Person pers_p ON p.patient_id = pers_p.person_id " +
 					"WHERE r.patient_id = ? " +
 					" AND r.date >= ? " +
-					" AND r.status NOT IN ('COMPLETED', 'CANCELLED', 'DELETED') " +
+					" AND r.status NOT IN ('CANCELLED', 'DELETED') " +
 					"ORDER BY r.date ASC, r.start_time ASC";
 
 		try (Connection con = DBConnection.getInstance().getConnection();

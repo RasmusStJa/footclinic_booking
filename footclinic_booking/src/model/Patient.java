@@ -58,6 +58,10 @@ public class Patient extends Person {
 		this.city = city;
 	}
 	
+	public String getPhonenr(String phonenr) {
+		return phonenr;
+	}
+	
 	public void setInfo(String name, String phonenr, String email, String cpr,
 			String address, String zipcode, String city)
 	{
@@ -70,4 +74,8 @@ public class Patient extends Person {
 		setCity(city);
 	}
 	
+	@Override
+	public String toString() {
+		return getName() + " (" + getPhonenr() + ")";
+	}
 }

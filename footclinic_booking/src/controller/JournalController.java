@@ -1,5 +1,7 @@
 package controller;
 
+import java.time.LocalDate;
+
 import db.*;
 import model.*;
 
@@ -12,10 +14,19 @@ public class JournalController {
 	}
 	
 	public JournalEntry getJournalEntry(Reservation r) throws DataAccessException {
+		if (r == null) {
+			this.currentJournalEntry = null;
+			return null;
+		}
 		try {
 			currentJournalEntry = journalDAO.findByEntry(r);
+			
+			if (currentJournalEntry == null) {
+				createJournalEntry();
+			}
+			currentJournalEntry.setReservation(r);
 		} catch (DataAccessException e) {
-			throw new DataAccessException("Could get joural by entry: "+e.getMessage(), e);
+			throw new DataAccessException("Couldn't get joural by entry: "+e.getMessage(), e);
 		}
 		return currentJournalEntry;
 	}
@@ -24,14 +35,45 @@ public class JournalController {
 		this.currentJournalEntry = new JournalEntry(0, null);
 		return currentJournalEntry;
 	}
-	public String getNotes() { return currentJournalEntry.getNotes(); }
-	public void setNotes(String notes) { currentJournalEntry.setNotes(notes); }
-	public void informationJournalEntry(Reservation r) 	{ currentJournalEntry.setReservation(r); }
-	public void updateJournalEntry(String notes) 		{ currentJournalEntry.setNotes(notes); }
-	public void confirmJournalEntry() throws DataAccessException {
-		if (currentJournalEntry.getDate() == null || currentJournalEntry.getReservation() == null) {
-			throw new IllegalStateException("JournalEntry isn't filled correctly and can't be saved in the system");
+	public String getNotes() { return (currentJournalEntry != null && currentJournalEntry.getNotes() != null) ? currentJournalEntry.getNotes() : ""; }
+	public void setNotes(String notes) {
+		if (currentJournalEntry == null) {
+			createJournalEntry();
 		}
+		currentJournalEntry.setNotes(notes);
+	}
+	public void informationJournalEntry(Reservation r) 	{ 
+		if (currentJournalEntry == null) {
+			createJournalEntry();
+		}
+		if (r != null) {
+			currentJournalEntry.setReservation(r);
+		}
+	}
+	public void updateJournalEntry(String notes) {
+		if (currentJournalEntry == null) {
+			createJournalEntry();
+		}
+		currentJournalEntry.setNotes(notes);
+	}
+	public void confirmJournalEntry(Reservation r) throws DataAccessException {
+		if (currentJournalEntry == null) {
+			createJournalEntry();
+		}
+		if (r != null) {
+			currentJournalEntry.setReservation(r);
+		}
+		if (currentJournalEntry.getDate() == null) {
+			currentJournalEntry.setDate(LocalDate.now());
+		}
+		if (currentJournalEntry.getReservation() == null) {
+			throw new IllegalStateException("Journalnotatet er ikke tilknyttet en gyldig reservation og kan ikke gemmes.");
+		}
+		
 		journalDAO.addJournalEntry(currentJournalEntry);
+	}
+
+	public void confirmJournalEntry() throws DataAccessException {
+		confirmJournalEntry(currentJournalEntry != null ? currentJournalEntry.getReservation() : null);
 	}
 }

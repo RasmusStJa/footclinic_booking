@@ -108,7 +108,12 @@ public class PatientDB implements PatientDAO {
 	@Override
 	public List<Patient> getAllPatients() throws DataAccessException {
 		List<Patient> list = new ArrayList<>();
-		String sql = "SELECT name, phonenr, email, cpr, address, zipcode, city FROM Patient";
+		String sql = "SELECT p.person_id AS id, CONCAT(p.first_name, ' ', p.last_name) AS name, p.phone AS phonenr, p.email, " +
+					"pat.cpr, pat.address, pat.zipcode, z.city " +
+					"FROM Person p " +
+					"JOIN Patient pat ON p.person_id = pat.patient_id " +
+					"LEFT JOIN Zipcode z ON pat.zipcode = z.zipcode";
+		
 		try (Connection con = DBConnection.getInstance().getConnection();
 			PreparedStatement stmt = con.prepareStatement(sql);
 			ResultSet rs = stmt.executeQuery()) {

@@ -104,13 +104,18 @@ public class JournalUI extends JPanel implements PanelSetup{
 		loadDataFromDatabase();
 	}
 	
+	private boolean isLoading = false;
+	
 	private void loadDataFromDatabase() {
         if (reservationCtrl == null || patientCtrl == null) return;
+        isLoading = true; // prevents listener events
         try {
             patientCombo.removeAllItems();
             patientCtrl.getAllPatients().forEach(p -> patientCombo.addItem(p));
         } catch (DataAccessException e) {
             Popup.error(this, "Fejl ved indlæsning af stamdata fra databasen: " + e.getMessage());
+        } finally {
+        	isLoading = false; // opens for listener events again
         }
     }
 
@@ -152,57 +157,105 @@ public class JournalUI extends JPanel implements PanelSetup{
 
 	@Override
 	public void setupListeners() {
-		SaveBtn.addActionListener(_ -> save() );
-		NextBtn.addActionListener(_ -> getNextReservation() );
-		PrevBtn.addActionListener(_ -> getPreviousReservation() );
+		SaveBtn.addActionListener(e -> save() );
+		NextBtn.addActionListener(e -> getNextReservation() );
+		PrevBtn.addActionListener(e -> getPreviousReservation() );
+		patientCombo.addActionListener(e -> {
+			if (!isLoading) {
+				onPatientSelected();
+			}
+		});
 	}
 	
 	private void save() {
-		journalCtrl.setNotes(journalText.getText());
+		if (reservation == null) {
+			Popup.warning(this, "Der er ingen aktiv reservation valgt at gemme journal for");
+			return;
+		}
 		try {
-			journalCtrl.confirmJournalEntry();
+			journalCtrl.informationJournalEntry(reservation);
+			journalCtrl.updateJournalEntry(journalText.getText());
+			journalCtrl.confirmJournalEntry(reservation);
+			
+			Popup.info(this, "Journalnotat gemt i databasen!");
 		} catch (DataAccessException e) {
-			Popup.error(this, "Databasefejl ved gemning: " + e.getMessage());
+			Popup.error(this, "Fejl ved gemning af journalnotat: " + e.getMessage());
+		}
+	}
+	
+	private void onPatientSelected() {
+		Patient selectedPatient = (Patient) patientCombo.getSelectedItem();
+		if (selectedPatient == null || reservationCtrl == null) return;
+		
+		try {
+			List<Reservation> patientReservations = reservationCtrl.getUpcomingReservationsByPatient(selectedPatient.getId());
+			if (patientReservations != null && !patientReservations.isEmpty()) {
+				Reservation nextRes = patientReservations.get(0);
+				this.currentDate = nextRes.getDate();
+				this.resIndex = 0;
+				this.dateLabel.setText(currentDate.toString());
+				getReservation();
+				updateJournal();
+			} else {
+				Popup.info(this, "Patienten har ingen kommende reservationer");
+				this.reservation = null;
+				updateJournal();
+			}
+		} catch (DataAccessException e) {
+			Popup.error(this, "Fejl ved hentning af patientens reservationer: " + e.getMessage());
 		}
 	}
 	
 	private void getReservation() {
 		try {
-			if (resIndex >= currentReservations.size()) {
-				getNextReservation();
-			} else if (resIndex < 0) {
-				getPreviousReservation();
-			} else if (currentReservations.size() > 0) {
-				reservation = reservationCtrl.getReservationsForDate(currentDate).get(resIndex);
+			if (reservationCtrl != null) {
+				currentReservations = new ArrayList<>(reservationCtrl.getReservationsForDate(currentDate));
+			}
+			
+			if (currentReservations != null && !currentReservations.isEmpty()
+				&& resIndex >= 0 && resIndex < currentReservations.size()) {
+				reservation = currentReservations.get(resIndex);
 				journalCtrl.getJournalEntry(reservation);
+			} else {
+				reservation = null;
 			}
 		} catch (DataAccessException e) {
-			Popup.error(this, "Kunne ikke tilgå database: "+e.getMessage());
+			Popup.error(this, "Kunne ikke tilgå databasen: " + e.getMessage());
 		}
-	}
-	
-	private void getPreviousReservation() {
-		//accommodate for if the resindex is too high
-		if (resIndex >= currentReservations.size()) { getNextReservation(); }
-		
-		//while there are reservations for this day or the index is too low
-		while (currentReservations.size() > 0 || resIndex < 0) {
-			resIndex = 0;
-			currentDate.minusDays(1);
-		}
-		getReservation();
 	}
 	
 	private void getNextReservation() {
-		//while there are reservations for this day or the index is too low
-		while (currentReservations.size() > 0 || resIndex >= currentReservations.size()) {
+		if (currentReservations != null && !currentReservations.isEmpty() && resIndex < currentReservations.size() - 1) {
+			resIndex++;
+		} else {
+			currentDate = currentDate.plusDays(1);
 			resIndex = 0;
-			currentDate.plusDays(1);
 		}
+		dateLabel.setText(currentDate.toString());
 		getReservation();
+		updateJournal();
+	}
+	
+	private void getPreviousReservation() {
+		if (currentReservations != null && !currentReservations.isEmpty() && resIndex > 0) {
+			resIndex--;
+		} else {
+			currentDate = currentDate.minusDays(1);
+			resIndex = 0;
+		}
+		dateLabel.setText(currentDate.toString());
+		getReservation();
+		updateJournal();
 	}
 	
 	void updateJournal() {
+		if (reservation == null) {
+			journalText.setText("ingen reservationer fundet for den valgte dato");
+			journalText.setEditable(false);
+			return;
+		}
+		
+		journalText.setEditable(true);
 		journalCtrl.informationJournalEntry(reservation);
 		journalText.setText(journalCtrl.getNotes());
 	}
