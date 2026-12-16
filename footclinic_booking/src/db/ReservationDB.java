@@ -107,7 +107,7 @@ public class ReservationDB implements ReservationDAO {
 	@Override
 	public List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException {
 		List<Reservation>list = new ArrayList<>();
-		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, r.status, t.name, t.duration_min " +
+		String sql = "SELECT r.reservation_id, r.start_time, r.employee_id, r.patient_id, r.status, t.name, t.duration_min " +
 					"FROM Reservation r WITH (NOLOCK) " +
 					"JOIN Treatment t ON r.treatment_id = t.treatment_id " +
 					"WHERE r.date = ? AND r.status NOT IN ('CANCELLED', 'DELETED')";
@@ -125,7 +125,11 @@ public class ReservationDB implements ReservationDAO {
 					if (rs.getTime("start_time") != null) {
 						r.setStartTime(rs.getTime("start_time").toLocalTime());
 					}
-
+					
+					Patient p = new Patient();
+					p.setId(rs.getInt("patient_id"));
+					r.setPatient(p);
+					
 					r.setStatus(rs.getString("status"));
 					Employee e = new Employee(); e.setId(rs.getInt("employee_id"));
 					r.setEmployee(e);

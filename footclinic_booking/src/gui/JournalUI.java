@@ -208,12 +208,22 @@ public class JournalUI extends JPanel implements PanelSetup{
 	
 	private void getReservation() {
 		try {
+			Patient selectedPatient = (Patient) patientCombo.getSelectedItem();
 			if (reservationCtrl != null) {
-				currentReservations = new ArrayList<>(reservationCtrl.getReservationsForDate(currentDate));
+				List<Reservation>allDateRes = reservationCtrl.getReservationsForDate(currentDate);
+				
+				if (selectedPatient != null && allDateRes != null) {
+					currentReservations = new ArrayList<>();
+					for (Reservation r : allDateRes) {
+						if (r.getPatient() != null && r.getPatient().getId() == selectedPatient.getId()) {
+							currentReservations.add(r);
+						}
+					}
+				} else {
+					currentReservations = new ArrayList<>(allDateRes);
+				}
 			}
-			
-			if (currentReservations != null && !currentReservations.isEmpty()
-				&& resIndex >= 0 && resIndex < currentReservations.size()) {
+			if (currentReservations != null && !currentReservations.isEmpty() && resIndex >= 0 && resIndex < currentReservations.size()) {
 				reservation = currentReservations.get(resIndex);
 				journalCtrl.getJournalEntry(reservation);
 			} else {
