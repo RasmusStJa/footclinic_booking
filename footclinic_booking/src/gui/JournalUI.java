@@ -167,11 +167,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 		SaveBtn.addActionListener(e -> save() );
 		NextBtn.addActionListener(e -> getReservationByOffset(1) );
 		PrevBtn.addActionListener(e -> getReservationByOffset(-1) );
-		patientCombo.addActionListener(e -> {
-			if (!isLoading) {
-				onPatientSelected();
-			}
-		});
+		patientCombo.addActionListener(e -> { if (!isLoading) onPatientSelected(); });
 	}
 	
 	private void save() {
