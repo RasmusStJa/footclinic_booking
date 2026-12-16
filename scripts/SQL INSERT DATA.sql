@@ -43,7 +43,8 @@ INSERT INTO Product (name, price, purchase_price, qty) VALUES
 INSERT INTO Reservation (date, start_time, status, patient_id, employee_id, treatment_id) VALUES
 ('2026-12-15', '09:00:00', 'COMPLETED', 1, 4, 1), 	  -- ID 1: Patient 1 hos Behandler Pia
 ('2026-12-20', '11:00:00', 'CANCELLED', 2, 4, 2),     -- ID 2: Patient 2 hos Behandler Pia
-('2026-12-20', '14:00:00', 'CONFIRMED', 3, 6, 3);     -- ID 3: Patient 3 hos Behandler Thomas
+('2026-12-20', '14:00:00', 'CONFIRMED', 3, 6, 3),     -- ID 3: Patient 3 hos Behandler Thomas
+('2026-12-20', '09:00:00', 'CONFIRMED', 1, 4, 1); 	  -- ID 1: Patient 1 hos Behandler Pia
 
 -- 8. SMS_Message (3 rækker: 1:1 relation til hver reservation)
 INSERT INTO SMS_Message (message_text, sent_at, status, reservation_id, employee_id) VALUES
