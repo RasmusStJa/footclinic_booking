@@ -29,7 +29,7 @@ public class DayCalendarPanel extends JPanel {
 		this.onTimeSelectedCallback = onTimeSelectedCallback;
 		
 		setLayout(new BorderLayout(5, 5)); 
-		setBorder(BorderFactory.createTitledBorder("Dagsoversigt over tider"));
+		setBorder(BorderFactory.createTitledBorder("Dagsoversigt"));
 	// Status banner i toppen for tydelig feedback
 		lblStatusHeader = new JLabel("Vælg dato og behandler for at se kalender", SwingConstants.CENTER);
 		lblStatusHeader.setFont(new Font("SansSerif", Font.BOLD, 12));
