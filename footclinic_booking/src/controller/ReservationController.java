@@ -228,7 +228,10 @@ public class ReservationController {
 		
 		if (available) {
 			boolean updated = reservationDAO.updateReservation(currentReservation);
-			new JournalController().confirmJournalEntry(currentReservation);;
+			JournalController journalCtrl = new JournalController();
+			if (journalCtrl.getJournalEntry(currentReservation) == null) {
+				journalCtrl.confirmJournalEntry(currentReservation);
+			}
 			
 			if (updated) {
 				currentReservation = null;
