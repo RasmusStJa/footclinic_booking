@@ -10,14 +10,22 @@ public class JournalEntry {
 	Reservation reservation;
 	
 	public JournalEntry(int entryNum, Reservation reservation, String notes) {
-		this(entryNum, reservation);
+		this.entryNum = entryNum;
 		setNotes(notes);
+		setReservation(reservation);
+		if (this.date == null) {
+			this.date = LocalDate.now();
+		}
 	}
 	
 	public JournalEntry(int entryNum, Reservation reservation) {
 		setEntryNum(entryNum);
 		setReservation(reservation);
-		setDate(getReservation().getDate());
+		this.date = (date != null) ? date : LocalDate.now();
+	}
+	
+	public JournalEntry() {
+		this.date = LocalDate.now();
 	}
 	
 	public String getNotes()			{ return notes;								}
@@ -29,11 +37,20 @@ public class JournalEntry {
 	public Treatment getTreatment()		{ return getReservation().getTreatment(); 	}
 	
 	public void setReservation(Reservation r) {
-	    if (this.reservation == null || getDate() == null || getDate().equals(this.reservation.getDate())) {
-	        setDate(r.getDate());
-	    }
-	    this.reservation = r;
+		this.reservation = r;
+		if (r != null) {
+			if (r.getDate() != null) {
+				this.date = r.getDate();
+			}
+		}
 	}
+	
+//	public void setReservation(Reservation r) {
+//	    if (this.reservation == null || getDate() == null || getDate().equals(this.reservation.getDate())) {
+//	        setDate(r.getDate());
+//	    }
+//	    this.reservation = r;
+//	}
 	public void setNotes(String notes)			{ this.notes = notes;					}
 	public void setEntryNum(int entryNum) 		{ this.entryNum = entryNum; 			}
 	public void setDate(Date date)				{ setDate(date.toLocalDate());			}

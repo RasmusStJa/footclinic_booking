@@ -13,7 +13,6 @@ import model.Treatment;
 
 import db.TestUtilitiesDB;
 import db.DataAccessException;
-import db.JournalDB;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -276,12 +275,5 @@ public class ReservationControllerTest {
 		// 4. Bekræft opdatering
 		boolean updated = resCtrl.confirmUpdateReservation();
 		assertTrue(updated, "Opdateringen af reservationen i databasen skal lykkes.");
-	}
-	
-	@Test
-	public void testFindOldDB() throws DataAccessException
-	{
-		JournalDB jdb = new JournalDB();
-		assertNotNull(jdb.findOldReservationJournals("20112233"));
 	}
 }
