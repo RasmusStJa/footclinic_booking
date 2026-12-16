@@ -2,6 +2,7 @@ package db;
 
 import java.util.List;
 
+import model.JournalEntry;
 import model.Treatment;
 
 public interface TreatmentDAO {
@@ -10,4 +11,6 @@ public interface TreatmentDAO {
 	void updateTreatment(Treatment t) throws DataAccessException;
 	void deleteTreatment(Treatment t) throws DataAccessException;
 	List<Treatment> getAllTreatments() throws DataAccessException;
+	List<JournalEntry> findOldReservation(String phonenr) throws DataAccessException;
+
 }

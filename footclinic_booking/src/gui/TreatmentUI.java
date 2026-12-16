@@ -190,7 +190,15 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 				Popup.warning(this, "Reservationen blev ikke fundet.");
 				return;
 			}
-			showReservation(r, c.getExistingJournalEntry());
+			boolean nn;
+			if(nn = c.getPreviousJournalEntry(txtPhone.getText()) != null);
+			{
+				showReservation(r, c.getPreviousJournalEntry(txtPhone.getText().trim()));
+			}
+			if(nn = c.getPreviousJournalEntry(txtPhone.getText()) == null);
+			{
+				showReservation(r, c.getExistingJournalEntry());
+			}
 			lblStatus.setText("Status: " + r.getStatusString());
 			setStep(2);
 		} catch (Exception ex) {
@@ -272,11 +280,16 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 		}
 		sb.append("Status: ").append(r.getStatusString()).append("\n\n");
 		if (old != null) {
-			sb.append("Tidligere notat:\n").append(old.getNotes());
+	//		sb.append("Tidligere notat:\n").append(old.getNotes());
+			sb.append("Dato: ").append(old.getDate()).append("\n");
+			sb.append("Behandler: ").append(old.getEmployee()).append("\n");
+			sb.append("Note: ").append(old.getNotes());
+	//		txtInfo.setText("Dato: " + old.getDate() + " " + "Behandler: " + old.getEmployee() + " " + "Note: " + old.getNotes());
 		} else {
 			sb.append("Intet tidligere journalnotat");
 		}
 		txtInfo.setText(sb.toString());
+	//	txtInfo.setText("Dato: " + old.getDate() + " " + "Behandler: " + old.getEmployee() + " " + "Note: " + old.getNotes());
 	}
 
 	private void clearForm() {

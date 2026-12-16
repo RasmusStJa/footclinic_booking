@@ -20,6 +20,8 @@ public class JournalEntry {
 		setDate(getReservation().getDate());
 	}
 	
+	public JournalEntry() {	}
+
 	public String getNotes()			{ return notes;								}
 	public int getId() 					{ return entryNum; 							}
 	public LocalDate getDate() 			{ return date; 								}

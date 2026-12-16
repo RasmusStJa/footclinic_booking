@@ -276,4 +276,12 @@ public class ReservationControllerTest {
 		boolean updated = resCtrl.confirmUpdateReservation();
 		assertTrue(updated, "Opdateringen af reservationen i databasen skal lykkes.");
 	}
+	
+	@Test
+	public void testDBTreatPaient() throws DataAccessException
+	{
+		ProcessTreatmentController ptc = new ProcessTreatmentController();
+		assertNotNull(ptc.getPreviousJournalEntry("20112233"));
+	}
+	
 }

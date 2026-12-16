@@ -12,6 +12,8 @@ import db.PatientDAO;
 import db.PatientDB;
 import db.ReservationDAO;
 import db.ReservationDB;
+import db.TreatmentDAO;
+import db.TreatmentDB;
 import model.JournalEntry;
 import model.Patient;
 import model.Reservation;
@@ -25,6 +27,7 @@ public class ProcessTreatmentController {
 	private PatientDAO patientDAO;
 	private ReservationDAO reservationDAO;
 	private JournalDAO journalDAO;
+	private TreatmentDAO treatmentDAO;
 
 	private Patient currentPatient;
 	private List<Reservation> reservations = new ArrayList<>();
@@ -36,6 +39,7 @@ public class ProcessTreatmentController {
 		this.patientDAO = new PatientDB();
 		this.reservationDAO = new ReservationDB();
 		this.journalDAO = new JournalDB();
+		this.treatmentDAO = new TreatmentDB();
 	}
 
 	public Patient findPatient(String phonenr) throws DataAccessException {
@@ -116,6 +120,12 @@ public class ProcessTreatmentController {
 
 	public JournalEntry getExistingJournalEntry() {
 		return existingJournalEntry;
+	}
+	
+	public JournalEntry getPreviousJournalEntry(String phonenr) throws DataAccessException {
+		List<JournalEntry> l = treatmentDAO.findOldReservation(phonenr);
+		return l.getFirst();
+		
 	}
 
 	private void requireReservation() {
