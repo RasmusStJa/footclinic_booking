@@ -35,8 +35,8 @@ public class ReservationController {
 		Patient p = patientController.findPatientByPhone(phone);
 		if (p != null) {
 			// Opret ny tom kladde i memory og tilknyt patienten
-			this.currentReservation = new Reservation();
-			this.currentReservation.setPatient(p);
+			currentReservation = new Reservation();
+			currentReservation.setPatient(p);
 		}
 		return p;
 	}
@@ -161,7 +161,7 @@ public class ReservationController {
 		
 		if(success) {
 			//nulstil kladde efter successfuldt booking er gemt så systemet er klar til næste reservation
-			this.currentReservation = null;
+			currentReservation = null;
 		}
 		return success;
 	}
@@ -177,7 +177,7 @@ public class ReservationController {
 	 * Annuller kladde reservation(hvis patient eller medarbejder aflyser undervejs/før bekræftelse)
 	 */
 	public void cancelReservation() {
-		this.currentReservation = null;
+		currentReservation = null;
 	}
 	
 	public List<Employee> getAllEmployees() throws DataAccessException {
@@ -206,7 +206,7 @@ public class ReservationController {
 	}
 	
 	public void selectReservationToUpdate(Reservation selectedReservation) {
-		this.currentReservation = selectedReservation;
+		currentReservation = selectedReservation;
 	}
 	
 	public synchronized boolean confirmUpdateReservation() throws DataAccessException {
@@ -228,8 +228,10 @@ public class ReservationController {
 		
 		if (available) {
 			boolean updated = reservationDAO.updateReservation(currentReservation);
+			new JournalController().confirmJournalEntry(currentReservation);;
+			
 			if (updated) {
-				this.currentReservation = null;
+				currentReservation = null;
 				return true;
 			}
 		}

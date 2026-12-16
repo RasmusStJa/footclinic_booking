@@ -19,6 +19,8 @@ public class JournalUI extends JPanel implements PanelSetup{
 	
 	private Patient patient;
 	
+	private String choosePatient;
+	
 	private Reservation reservation;
 	private int resIndex;
 	
@@ -65,7 +67,7 @@ public class JournalUI extends JPanel implements PanelSetup{
         setupLayout();
         setupListeners();
         
-        getReservation();
+        getReservation(true);
         updateJournal();
 	}
 
@@ -77,6 +79,8 @@ public class JournalUI extends JPanel implements PanelSetup{
 		
 		patientLabel = new JLabel("Patienter:");
 		patientCombo = new JComboBox<Patient>();
+		
+		choosePatient = "Vælg patient";
 		
 		leftPanel = new JPanel(new GridBagLayout());
 		rightPanel = new JPanel(new GridBagLayout());
@@ -111,6 +115,9 @@ public class JournalUI extends JPanel implements PanelSetup{
         isLoading = true; // prevents listener events
         try {
             patientCombo.removeAllItems();
+            Patient empty = new Patient();
+            empty.setName(choosePatient);
+            patientCombo.addItem(empty);
             patientCtrl.getAllPatients().forEach(p -> patientCombo.addItem(p));
         } catch (DataAccessException e) {
             Popup.error(this, "Fejl ved indlæsning af stamdata fra databasen: " + e.getMessage());
@@ -158,13 +165,9 @@ public class JournalUI extends JPanel implements PanelSetup{
 	@Override
 	public void setupListeners() {
 		SaveBtn.addActionListener(e -> save() );
-		NextBtn.addActionListener(e -> getNextReservation() );
-		PrevBtn.addActionListener(e -> getPreviousReservation() );
-		patientCombo.addActionListener(e -> {
-			if (!isLoading) {
-				onPatientSelected();
-			}
-		});
+		NextBtn.addActionListener(e -> getReservationByOffset(1) );
+		PrevBtn.addActionListener(e -> getReservationByOffset(-1) );
+		patientCombo.addActionListener(e -> { if (!isLoading) onPatientSelected(); });
 	}
 	
 	private void save() {
@@ -172,6 +175,11 @@ public class JournalUI extends JPanel implements PanelSetup{
 			Popup.warning(this, "Der er ingen aktiv reservation valgt at gemme journal for");
 			return;
 		}
+		if (patient.getName() == choosePatient) {
+			Popup.warning(this, "Vælg en patient først.");
+			return;
+		}
+		
 		try {
 			journalCtrl.informationJournalEntry(reservation);
 			journalCtrl.updateJournalEntry(journalText.getText());
@@ -184,11 +192,11 @@ public class JournalUI extends JPanel implements PanelSetup{
 	}
 	
 	private void onPatientSelected() {
-		Patient selectedPatient = (Patient) patientCombo.getSelectedItem();
-		if (selectedPatient == null || reservationCtrl == null) return;
+		patient = (Patient) patientCombo.getSelectedItem();
+		if (patient == null || reservationCtrl == null) return;
 		
 		try {
-			List<Reservation> patientReservations = reservationCtrl.getUpcomingReservationsByPatient(selectedPatient.getId());
+			List<Reservation> patientReservations = reservationCtrl.getUpcomingReservationsByPatient(patient.getId());
 			if (patientReservations != null && !patientReservations.isEmpty()) {
 				Reservation nextRes = patientReservations.get(0);
 				this.currentDate = nextRes.getDate();
@@ -197,7 +205,7 @@ public class JournalUI extends JPanel implements PanelSetup{
 				getReservation();
 				updateJournal();
 			} else {
-				Popup.info(this, "Patienten har ingen kommende reservationer");
+				Popup.info(this, "Patienten har ingen kommende reservationer.");
 				this.reservation = null;
 				updateJournal();
 			}
@@ -205,17 +213,23 @@ public class JournalUI extends JPanel implements PanelSetup{
 			Popup.error(this, "Fejl ved hentning af patientens reservationer: " + e.getMessage());
 		}
 	}
-	
-	private void getReservation() {
+	private void getReservation() { getReservation(false); }
+	private void getReservation(boolean init) {
 		try {
-			Patient selectedPatient = (Patient) patientCombo.getSelectedItem();
+			patient = (Patient) patientCombo.getSelectedItem();
+			if (patient.getName() == choosePatient) {
+				if (!init) {
+					Popup.warning(this, "Vælg en patient.");
+				}
+				return;
+			}
 			if (reservationCtrl != null) {
 				List<Reservation>allDateRes = reservationCtrl.getReservationsForDate(currentDate);
 				
-				if (selectedPatient != null && allDateRes != null) {
+				if (patient != null && allDateRes != null) {
 					currentReservations = new ArrayList<>();
 					for (Reservation r : allDateRes) {
-						if (r.getPatient() != null && r.getPatient().getId() == selectedPatient.getId()) {
+						if (r.getPatient() != null && r.getPatient().getId() == patient.getId()) {
 							currentReservations.add(r);
 						}
 					}
@@ -234,23 +248,12 @@ public class JournalUI extends JPanel implements PanelSetup{
 		}
 	}
 	
-	private void getNextReservation() {
+	private void getReservationByOffset(int offset) {
 		if (currentReservations != null && !currentReservations.isEmpty() && resIndex < currentReservations.size() - 1) {
-			resIndex++;
+			resIndex += offset;
 		} else {
-			currentDate = currentDate.plusDays(1);
-			resIndex = 0;
-		}
-		dateLabel.setText(currentDate.toString());
-		getReservation();
-		updateJournal();
-	}
-	
-	private void getPreviousReservation() {
-		if (currentReservations != null && !currentReservations.isEmpty() && resIndex > 0) {
-			resIndex--;
-		} else {
-			currentDate = currentDate.minusDays(1);
+			//plusDays seems to just handle negative ints too
+			currentDate = currentDate.plusDays(offset);
 			resIndex = 0;
 		}
 		dateLabel.setText(currentDate.toString());
