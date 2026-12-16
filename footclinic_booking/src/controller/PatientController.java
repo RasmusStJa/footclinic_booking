@@ -15,7 +15,7 @@ public class PatientController {
 	private PatientDAO patientDAO;
 	
 	//Igangværende patient (In-memory state)
-		private Patient currentPatient;
+	private Patient currentPatient;
 	
 	public PatientController() throws DataAccessException {
 		// Instansierer DB-implementerignen (DAO-Pattern)
@@ -30,15 +30,13 @@ public class PatientController {
 		return patientDAO.findPatientByPhone(phone);
 	}
 	
-	public Patient createPatient()
-	{
+	public Patient createPatient() {
 		return currentPatient = new Patient();
 	}
 	
 	public void enterPatientInfo(String name, String phonenr, String email, String cpr,
 String address, String zipcode, String city) {
-		if(Stream.of(name, phonenr, email, cpr, address, zipcode, city).anyMatch(value -> value == null))
-		{
+		if(Stream.of(name, phonenr, email, cpr, address, zipcode, city).anyMatch(value -> value == null)) {
 			throw new IllegalArgumentException("Patient information must not be null");
 		}
 		else {
@@ -51,9 +49,8 @@ String address, String zipcode, String city) {
 	}
 
 	
-	public void confirmPatient() throws DataAccessException
-	{
-		if(currentPatient == null ||
+	public void confirmPatient() throws DataAccessException {
+		if (currentPatient == null ||
 				currentPatient.getName() == null ||
 				currentPatient.getPhonenr() == null ||
 				currentPatient.getEmail() == null ||
@@ -67,15 +64,13 @@ String address, String zipcode, String city) {
 		// Gem i databasen via DAO
 		patientDAO.addPatient(currentPatient);
 		this.currentPatient = null;
-		}
+	}
 
-	public Patient getCurrentPatient()
-	{
+	public Patient getCurrentPatient() {
 		return currentPatient;
 	}
 	
-	public void setCurrentPatient(Patient p)
-	{
+	public void setCurrentPatient(Patient p) {
 		currentPatient = p;
 	}
 	

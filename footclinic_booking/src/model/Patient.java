@@ -76,6 +76,9 @@ public class Patient extends Person {
 	
 	@Override
 	public String toString() {
-		return getName() + " (" + getPhonenr() + ")";
+		if (getPhonenr() == null) {
+			return getName();
+		}
+		return getName() + " (" + getPhonenr().replaceAll("(.{2})", "$1 ").stripTrailing() + ")";
 	}
 }
