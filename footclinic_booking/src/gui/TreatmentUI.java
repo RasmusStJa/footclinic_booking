@@ -17,6 +17,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
+import controller.JournalController;
 import controller.ProcessTreatmentController;
 import db.DataAccessException;
 import model.JournalEntry;
@@ -29,6 +30,7 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 	private static final long serialVersionUID = 1L;
 
 	private ProcessTreatmentController controller;
+	private JournalController journalctrl;
 	private int step = 0;
 	private boolean isUpdating = false;
 
@@ -56,6 +58,7 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 	private ProcessTreatmentController getController() throws DataAccessException {
 		if (controller == null) {
 			controller = new ProcessTreatmentController();
+			journalctrl = new JournalController();
 		}
 		return controller;
 	}
@@ -190,7 +193,15 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 				Popup.warning(this, "Reservationen blev ikke fundet.");
 				return;
 			}
-			showReservation(r, c.getExistingJournalEntry());
+			if(journalctrl.findOldReservationJournals(txtPhone.getText().trim()) == null)
+			{
+				showReservation(r, c.getExistingJournalEntry());
+			}
+			else
+			{
+				Reservation rr = journalctrl.findOldReservationJournals(txtPhone.getText().trim());
+				showReservation(r, journalctrl.getJournalEntry(rr));
+			}		
 			lblStatus.setText("Status: " + r.getStatusString());
 			setStep(2);
 		} catch (Exception ex) {
@@ -272,7 +283,9 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 		}
 		sb.append("Status: ").append(r.getStatusString()).append("\n\n");
 		if (old != null) {
-			sb.append("Tidligere notat:\n").append(old.getNotes());
+			sb.append("Tidligere notat:\n").append(old.getNotes()).append("\n");
+			sb.append("Dato: ").append(old.getDate()).append("\n");
+			sb.append("Behandler: ").append(old.getEmployee().getName()).append("\n");
 		} else {
 			sb.append("Intet tidligere journalnotat");
 		}
