@@ -115,4 +115,11 @@ public class PatientControllerTest {
 	assertEquals(p.getZipcode(), "1500");
 	assertEquals(p.getCity(), "Aarhus");
 	}
+	
+	@Test
+	//Testing that it does indeed pull from database
+	public void testGetAllPatients() throws DataAccessException
+	{
+		assertNotNull(pntCtrl.getAllPatients());
+	}
 }

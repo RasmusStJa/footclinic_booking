@@ -276,4 +276,56 @@ public class ReservationControllerTest {
 		boolean updated = resCtrl.confirmUpdateReservation();
 		assertTrue(updated, "Opdateringen af reservationen i databasen skal lykkes.");
 	}
+	
+	@Test
+	public void testCancelReservation() throws DataAccessException
+	{
+		//Create reservation
+		resCtrl.findPatient("20112233");
+		//Clear reservation
+		resCtrl.cancelReservation();
+		//Check if its removed;
+		assertNull(resCtrl.getCurrentReservation());
+	}
+	
+	@Test
+	public void testGetAllEmployee() throws DataAccessException
+	{ 
+		//Running test to check that it does return something
+		assertNotNull(resCtrl.getAllEmployees());
+	}
+	
+	@Test
+	public void testGetAllTreatments() throws DataAccessException
+	{
+		//Test to check that it does return something
+		assertNotNull(resCtrl.getAllTreatments());
+	}
+	
+	@Test
+	public void testGetReservationForDate() throws DataAccessException
+	{
+		//Running test to check that it does not return null
+		assertNotNull(resCtrl.getReservationsForDate(LocalDate.of(2026, 12, 20)));
+	}
+	
+	@Test
+	//Test to make sure updating reservation works
+	public void testUpdateReservationStatus() throws DataAccessException
+	{
+		//Creation of inital reservation
+		String phone = "20112233";
+		resCtrl.findPatient(phone);
+		resCtrl.selectEmployee(4);
+		resCtrl.selectTreatment("Almindelig fodbehandling");
+		LocalDate originalDate = LocalDate.now().plusDays(12);
+		LocalTime originalTime = LocalTime.of(11, 0);
+		resCtrl.selectDateAndTime(originalDate, originalTime);
+		//Creation of comparison reservation
+		Reservation comp = new Reservation();
+		//Initial comparison to check both share "incomplete" status
+		assertEquals(resCtrl.getCurrentReservation().getStatus(), comp.getStatus());
+		//Final comparison to check that they are not that same after running the update status method
+		assertNotEquals(resCtrl.updateReservationStatus(resCtrl.getCurrentReservation()), comp.getStatus());
+	}
 }
