@@ -248,21 +248,17 @@ public class DayCalendarPanel extends JPanel {
 	}
 
 	private Reservation getReservationCoveringSlot(List<Reservation> reservations, int employeeId, LocalTime slotTime) {
-		if (reservations == null) return null;
 		Reservation current = resCtrl.getCurrentReservation();
+		if (reservations == null || current == null) return null;
+		reservations = reservations.stream().filter(r -> (r.getReservationId() != current.getReservationId() && r.getEmployee().getId() == employeeId) || r != null).toList();
+		
 		for (Reservation r : reservations) {
-			if (r != null && r.getEmployee() != null && r.getEmployee().getId() == employeeId) {
-				if (current != null && current.getReservationId() > 0 && r.getReservationId() == current.getReservationId()) {
-					continue;
-				}
-				LocalTime rStart = normalizeTime(r.getStartTime());
-				int rDuration = (r.getTreatment() != null && r.getTreatment().getDurationMin() > 0) ? r.getTreatment().getDurationMin() : 30;
-				LocalTime rEnd = rStart.plusMinutes(rDuration);
-				
-				if (!slotTime.isBefore(rStart) && slotTime.isBefore(rEnd)) {
-					return r;
-				}
-			}
+			LocalTime rStart = normalizeTime(r.getStartTime());
+			int rDuration = (r.getTreatment() != null && r.getTreatment().getDurationMin() > 0) ? r.getTreatment().getDurationMin() : 30;
+			LocalTime rEnd = rStart.plusMinutes(rDuration);
+			
+			//timeslot is within the reservation
+			if (slotTime.isAfter(rStart) && slotTime.isBefore(rEnd)) { return r; }
 		}
 		return null;
 	}
