@@ -6,12 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import db.DataAccessException;
-import db.JournalDAO;
-import db.JournalDB;
-import db.PatientDAO;
-import db.PatientDB;
-import db.ReservationDAO;
-import db.ReservationDB;
 import model.JournalEntry;
 import model.Patient;
 import model.Reservation;
