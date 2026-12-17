@@ -22,9 +22,9 @@ public class ProcessTreatmentController {
 	public static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
 	public static final String STATUS_DONE = "COMPLETED";
 
-	private PatientDAO patientDAO;
-	private ReservationDAO reservationDAO;
-	private JournalDAO journalDAO;
+	private PatientController patientController;
+	private ReservationController reservationController;
+	private JournalController journalController;
 
 	private Patient currentPatient;
 	private List<Reservation> reservations = new ArrayList<>();
@@ -33,16 +33,16 @@ public class ProcessTreatmentController {
 	private JournalEntry currentJournalEntry; 
 
 	public ProcessTreatmentController() throws DataAccessException {
-		this.patientDAO = new PatientDB();
-		this.reservationDAO = new ReservationDB();
-		this.journalDAO = new JournalDB();
+		this.patientController = new PatientController();
+		this.reservationController = new ReservationController();
+		this.journalController = new JournalController();
 	}
 
 	public Patient findPatient(String phonenr) throws DataAccessException {
 		reset();
-		currentPatient = patientDAO.findPatientByPhone(phonenr);
+		currentPatient = patientController.findPatientByPhone(phonenr);
 		if (currentPatient != null) {
-			for (Reservation r : reservationDAO.getUpcomingReservationsByPatient(currentPatient.getId())) {
+			for (Reservation r : reservationController.getUpcomingReservationsByPatient(currentPatient.getId())) {
 				if (!STATUS_DONE.equalsIgnoreCase(r.getStatusString())) {
 					reservations.add(r);
 				}
@@ -64,7 +64,9 @@ public class ProcessTreatmentController {
 			}
 		}
 		if (currentReservation != null) {
-			existingJournalEntry = journalDAO.findByEntry(currentReservation);
+			JournalEntry je = journalController.getJournalEntry(currentReservation);
+			// id > 0 betyder, at notatet findes i databasen
+			existingJournalEntry = (je != null && je.getId() > 0) ? je : null;
 		}
 		return currentReservation;
 	}
@@ -87,16 +89,16 @@ public class ProcessTreatmentController {
 		if (!STATUS_DONE.equalsIgnoreCase(currentReservation.getStatusString())) {
 			throw new IllegalStateException("Afslut behandlingen, før notaterne gemmes");
 		}
-		currentJournalEntry = new JournalEntry(0, currentReservation);
-		currentJournalEntry.setNotes(notes);
+		currentJournalEntry = journalController.createJournalEntry(currentReservation);
+		journalController.updateJournalEntry(notes);
 	}
 
 	public void confirmTreatment() throws DataAccessException {
 		if (currentJournalEntry == null || currentReservation == null) {
 			throw new IllegalStateException("Der er ikke noget journalnotat at gemme");
 		}
-		journalDAO.addJournalEntry(currentJournalEntry);
-		if (!reservationDAO.updateReservation(currentReservation)) {
+		journalController.confirmJournalEntry();
+		if (!reservationController.updateReservationStatus(currentReservation)) {
 			throw new DataAccessException("Journalnotatet blev gemt, men reservationens status kunne ikke opdateres", null);
 		}
 		reset();

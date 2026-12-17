@@ -35,6 +35,10 @@ public class JournalController {
 		this.currentJournalEntry = new JournalEntry(0, null);
 		return currentJournalEntry;
 	}
+	public JournalEntry createJournalEntry(Reservation r) {
+		this.currentJournalEntry = new JournalEntry(0, r);
+		return currentJournalEntry;
+	}
 	public String getNotes() { return (currentJournalEntry != null && currentJournalEntry.getNotes() != null) ? currentJournalEntry.getNotes() : ""; }
 	public void setNotes(String notes) {
 		if (currentJournalEntry == null) {

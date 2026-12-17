@@ -240,4 +240,11 @@ public class ReservationController {
 		}
 		return false;
 	}
+
+	public boolean updateReservationStatus(Reservation r) throws DataAccessException {
+		if (r == null || r.getReservationId() <= 0) {
+			return false;
+		}
+		return reservationDAO.updateReservation(r);
+	}
 }
