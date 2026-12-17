@@ -262,4 +262,50 @@ public class ReservationDB implements ReservationDAO {
 			}
 		}
 	}
+	@Override
+	public Reservation findOldReservationJournals(String phonenr) throws DataAccessException {
+		String sql = "SELECT TOP 1 r.reservation_id, r.date, r.start_time, r.status, " +
+						" e.employee_id, (pers_e.first_name + ' ' + pers_e.last_name) AS employee_name, " +
+						" j.notes " +
+						"FROM Reservation r WITH (NOLOCK) " +
+						"JOIN Patient pat ON r.patient_id = pat.patient_id " +
+						"JOIN Person pers_pat ON pat.patient_id = pers_pat.person_id " +
+						"JOIN Employee e ON r.employee_id = e.employee_id " +
+						"JOIN Person pers_e ON e.employee_id = pers_e.person_id " +
+						"LEFT JOIN JournalEntry j ON r.reservation_id = j.reservation_id " +
+						"WHERE pers_pat.phone = ? " +
+						" AND r.date <= CAST(GETDATE() AS DATE) " +
+						" AND r.status IN ('COMPLETED', 'Gennemført') " +
+						"ORDER BY r.date DESC, r.start_time DESC";
+		
+		Reservation reservation = null;
+		
+		try (Connection con = DBConnection.getInstance().getConnection();
+				PreparedStatement ps = con.prepareStatement(sql)){
+			ps.setString(1, phonenr);
+			
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					reservation = new Reservation();
+					reservation.setReservationId(rs.getInt("reservation_id"));
+					
+					if (rs.getDate("date") != null) {
+						reservation.setDate(rs.getDate("date").toLocalDate());
+					}
+					if (rs.getTime("start_time") != null) {
+						reservation.setStartTime(rs.getTime("start_time").toLocalTime());
+					}
+					
+					reservation.setStatus(rs.getString("status"));
+					Employee e = new Employee();
+					e.setId(rs.getInt("employee_id"));
+					e.setName(rs.getString("employee_name"));
+					reservation.setEmployee(e);
+				}
+			}
+		} catch (SQLException e) {
+			throw new DataAccessException("Fejl ved søgning efter seneste afsluttede reservation for tlf: " + phonenr, e);
+		}
+		return reservation;
+	}
 }

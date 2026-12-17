@@ -247,4 +247,9 @@ public class ReservationController {
 		}
 		return reservationDAO.updateReservation(r);
 	}
+	
+	public Reservation findOldReservationJournals(String phonenr) throws DataAccessException
+	{
+		return reservationDAO.findOldReservationJournals(phonenr);
+	}
 }

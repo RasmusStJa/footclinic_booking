@@ -19,6 +19,7 @@ import javax.swing.table.DefaultTableModel;
 
 import controller.JournalController;
 import controller.ProcessTreatmentController;
+import controller.ReservationController;
 import db.DataAccessException;
 import model.JournalEntry;
 import model.Patient;
@@ -31,6 +32,7 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 
 	private ProcessTreatmentController controller;
 	private JournalController journalctrl;
+	private ReservationController resCtrl;
 	private int step = 0;
 	private boolean isUpdating = false;
 
@@ -59,6 +61,8 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 		if (controller == null) {
 			controller = new ProcessTreatmentController();
 			journalctrl = new JournalController();
+			resCtrl = new ReservationController();
+			
 		}
 		return controller;
 	}
@@ -193,13 +197,13 @@ public class TreatmentUI extends JPanel implements PanelSetup {
 				Popup.warning(this, "Reservationen blev ikke fundet.");
 				return;
 			}
-			if(journalctrl.findOldReservationJournals(txtPhone.getText().trim()) == null)
+			if(resCtrl.findOldReservationJournals(txtPhone.getText().trim()) == null)
 			{
 				showReservation(r, c.getExistingJournalEntry());
 			}
 			else
 			{
-				Reservation rr = journalctrl.findOldReservationJournals(txtPhone.getText().trim());
+				Reservation rr = resCtrl.findOldReservationJournals(txtPhone.getText().trim());
 				showReservation(r, journalctrl.getJournalEntry(rr));
 			}		
 			lblStatus.setText("Status: " + r.getStatusString());

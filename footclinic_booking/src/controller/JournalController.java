@@ -80,8 +80,4 @@ public class JournalController {
 	public void confirmJournalEntry() throws DataAccessException {
 		confirmJournalEntry(currentJournalEntry != null ? currentJournalEntry.getReservation() : null);
 	}
-	public Reservation findOldReservationJournals(String phonenr) throws DataAccessException
-	{
-		return journalDAO.findOldReservationJournals(phonenr);
-	}
 }

@@ -12,4 +12,5 @@ public interface ReservationDAO {
 	List<Reservation> getReservationsForDate(LocalDate date) throws DataAccessException;
 	List<Reservation> getUpcomingReservationsByPatient(int patientId) throws DataAccessException;
 	boolean updateReservation(Reservation reservation) throws DataAccessException;
+	Reservation findOldReservationJournals(String phonenr) throws DataAccessException;
 }

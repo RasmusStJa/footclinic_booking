@@ -66,7 +66,7 @@ public class TreatmentDB implements TreatmentDAO {
 	@Override
 	public void deleteTreatment(Treatment t) throws DataAccessException {
 		try (Connection con = DBConnection.getInstance().getConnection();
-				PreparedStatement stmt = con.prepareStatement(FIND_TREATMENT)) {
+				PreparedStatement stmt = con.prepareStatement(DELETE_TREATMENT)) {
 			stmt.executeQuery();
 		} catch (SQLException e) {
 			throw new DataAccessException("Error deleting treatment: " + t, e);
