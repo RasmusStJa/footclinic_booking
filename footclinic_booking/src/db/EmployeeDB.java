@@ -17,7 +17,7 @@ public class EmployeeDB implements EmployeeDAO {
 	
 	public void addEmployee(Employee e) throws DataAccessException {
 		String sql = "INSERT INTO Employee (name, phonenr, email, type) VALUES (?, ?, ?, ?)";
-		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			ps.setString(1, e.getName());
 			ps.setString(2, e.getPhonenr());
 			ps.setString(3, e.getEmail());
@@ -68,7 +68,7 @@ public class EmployeeDB implements EmployeeDAO {
 
 	public void updateEmployee(Employee e) throws DataAccessException {
 		String sql = "UPDATE Employee SET name = ?, phonenr = ?, email = ?, type = ? WHERE id = ?";
-		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql)) {
+		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
 			ps.setString(1, e.getName());
 			ps.setString(2, e.getPhonenr());
 			ps.setString(3, e.getEmail());
@@ -83,7 +83,7 @@ public class EmployeeDB implements EmployeeDAO {
 	
 	public void deleteEmployee(int id) throws DataAccessException {
 		String sql = "DELETE FROM Employee WHERE id = ?";
-		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql)) {
+		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
 			ps.setInt(1, id);
 			ps.executeUpdate();
 			
@@ -94,7 +94,7 @@ public class EmployeeDB implements EmployeeDAO {
 	
 	public void addTreatmentToEmployee(Employee e, Treatment t) throws DataAccessException {
 		String sql = "INSERT INTO EmployeeTreatment (employee_id, treatment_id) VALUES (?, ?)";
-		try (Connection c = con(); PreparedStatement ps = c.prepareStatement(sql)) {
+		try (Connection c = DBConnection.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
 			ps.setInt(1, e.getId());
 			ps.setInt(2, t.getTreatmentId());
 			ps.executeUpdate();
@@ -106,13 +106,6 @@ public class EmployeeDB implements EmployeeDAO {
 		
 	}
 	
-	
-	private Connection con() {
-		// TODO Auto-generated method stub
-		return null;
-}
-
-
 	@Override
 	public List<Employee> getAllEmployees() throws DataAccessException {
 		List<Employee> list = new ArrayList<>();

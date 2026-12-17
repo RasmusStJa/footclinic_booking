@@ -27,4 +27,19 @@ public class TreatmentController {
 	public List<Treatment> getAllTreatments() throws DataAccessException {
 		return treatmentDAO.getAllTreatments();
 	}
+	
+	public void addTreatment(Treatment t) throws DataAccessException
+	{
+		treatmentDAO.addTreatment(t);
+	}
+
+	public void updateTreatment(Treatment t) throws DataAccessException
+	{
+		treatmentDAO.updateTreatment(t);
+	}
+	
+	public void deleteTreatment(Treatment t) throws DataAccessException
+	{
+		treatmentDAO.deleteTreatment(t);
+	}
 }

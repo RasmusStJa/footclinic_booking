@@ -264,6 +264,8 @@ public class ReservationDB implements ReservationDAO {
 	}
 	@Override
 	public Reservation findOldReservationJournals(String phonenr) throws DataAccessException {
+		//Statement has additional stuff in preparation for future update to use reservation in journal
+		//Currently in use for to get a journal based on the reservation
 		String sql = "SELECT TOP 1 r.reservation_id, r.date, r.start_time, r.status, " +
 						" e.employee_id, (pers_e.first_name + ' ' + pers_e.last_name) AS employee_name, " +
 						" j.notes " +
